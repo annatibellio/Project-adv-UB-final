@@ -23,7 +23,7 @@
 
           <form class="card" id="formFiltros">
             <div class="filtros">
-              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" placeholder="Nome, arquivo ou processo" /></div>
+              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" maxlength="200" placeholder="Nome, arquivo ou processo" /></div>
               <div class="campo"><label for="fTipo">Tipo</label><select id="fTipo"></select></div>
               <div class="filtros__acoes">
                 <button type="submit" class="btn btn--primario">Pesquisar</button>
@@ -48,15 +48,15 @@
                 <div class="modal__cabecalho"><h2 id="tituloForm">Enviar documento</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
                 <div class="modal__corpo">
                   <div class="form-grid">
-                    <div class="campo campo--cheio"><label for="dNome">Nome *</label><input type="text" id="dNome" /></div>
-                    <div class="campo"><label for="dTipo">Tipo *</label><select id="dTipo"></select></div>
+                    <div class="campo campo--cheio"><label for="dNome">Nome *</label><input type="text" id="dNome" maxlength="200" required /></div>
+                    <div class="campo"><label for="dTipo">Tipo *</label><select id="dTipo" required></select></div>
                     <div class="campo" id="campoNivel"><label for="dNivel">Acesso</label>
                       <select id="dNivel"><option value="equipe">Equipe</option><option value="restrito">Restrito (só administrador)</option></select></div>
                     <div class="campo campo--cheio"><label for="dProcesso">Processo (opcional)</label>
-                      <input type="text" id="dProcesso" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
+                      <input type="text" id="dProcesso" maxlength="200" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
                       <input type="hidden" id="dProcessoId" /><datalist id="listaProcessos"></datalist></div>
                     <div class="campo campo--cheio"><label for="dCliente">Cliente (opcional)</label><select id="dCliente"></select></div>
-                    <div class="campo campo--cheio" id="campoArquivo"><label for="dArquivo">Arquivo *</label><input type="file" id="dArquivo" />
+                    <div class="campo campo--cheio" id="campoArquivo"><label for="dArquivo">Arquivo *</label><input type="file" id="dArquivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.rtf,.txt" required />
                       <span class="ajuda">Até 10 MB. Aceitos: PDF, Word, Excel, PowerPoint, imagens, RTF e texto.</span></div>
                   </div>
                 </div>

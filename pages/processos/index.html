@@ -23,8 +23,8 @@
 
           <form class="card" id="formFiltros">
             <div class="filtros">
-              <div class="campo"><label for="fNumeroBusca">Número do processo</label><input type="text" id="fNumeroBusca" placeholder="0000000-00.0000.0.00.0000" /></div>
-              <div class="campo"><label for="fClienteBusca">Cliente</label><input type="text" id="fClienteBusca" placeholder="Nome do cliente" /></div>
+              <div class="campo"><label for="fNumeroBusca">Número do processo</label><input type="text" id="fNumeroBusca" maxlength="30" placeholder="0000000-00.0000.0.00.0000" /></div>
+              <div class="campo"><label for="fClienteBusca">Cliente</label><input type="text" id="fClienteBusca" maxlength="150" placeholder="Nome do cliente" /></div>
               <div class="campo"><label for="fAreaBusca">Área</label><select id="fAreaBusca"></select></div>
               <div class="campo"><label for="fFaseBusca">Fase</label><select id="fFaseBusca"></select></div>
               <div class="campo"><label for="fSituacaoBusca">Situação</label><select id="fSituacaoBusca"></select></div>
@@ -51,20 +51,20 @@
                 <div class="modal__cabecalho"><h2 id="tituloForm">Novo processo</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
                 <div class="modal__corpo">
                   <div class="form-grid">
-                    <div class="campo"><label for="fNumero">Número CNJ *</label><input type="text" id="fNumero" placeholder="0000000-00.0000.0.00.0000" /></div>
-                    <div class="campo"><label for="fCliente">Cliente *</label><select id="fCliente"></select></div>
-                    <div class="campo"><label for="fArea">Área *</label><select id="fArea"></select></div>
-                    <div class="campo"><label for="fTribunal">Tribunal *</label><input type="text" id="fTribunal" placeholder="Ex.: TJSP" /></div>
-                    <div class="campo"><label for="fComarca">Comarca</label><input type="text" id="fComarca" /></div>
-                    <div class="campo"><label for="fVara">Vara *</label><input type="text" id="fVara" placeholder="Ex.: 3ª Vara Cível" /></div>
-                    <div class="campo"><label for="fParteContraria">Parte contrária</label><input type="text" id="fParteContraria" /></div>
-                    <div class="campo"><label for="fAdvogado">Advogado responsável *</label><select id="fAdvogado"></select></div>
-                    <div class="campo"><label for="fFase">Fase processual *</label><select id="fFase"></select></div>
-                    <div class="campo"><label for="fSituacao">Situação *</label><select id="fSituacao"></select></div>
-                    <div class="campo"><label for="fData">Data de distribuição *</label><input type="date" id="fData" /></div>
-                    <div class="campo"><label for="fValor">Valor da causa (R$)</label><input type="number" id="fValor" min="0" step="0.01" /></div>
-                    <div class="campo campo--cheio"><label for="fPartes">Partes envolvidas</label><textarea id="fPartes" placeholder="Autor, réu, terceiros interessados..."></textarea></div>
-                    <div class="campo campo--cheio"><label for="fObs">Observações</label><textarea id="fObs"></textarea></div>
+                    <div class="campo"><label for="fNumero">Número CNJ *</label><input type="text" id="fNumero" maxlength="25" placeholder="0000000-00.0000.0.00.0000" required /></div>
+                    <div class="campo"><label for="fCliente">Cliente *</label><select id="fCliente" required></select></div>
+                    <div class="campo"><label for="fArea">Área *</label><select id="fArea" required></select></div>
+                    <div class="campo"><label for="fTribunal">Tribunal *</label><input type="text" id="fTribunal" maxlength="80" placeholder="Ex.: TJSP" required /></div>
+                    <div class="campo"><label for="fComarca">Comarca</label><input type="text" id="fComarca" maxlength="100" /></div>
+                    <div class="campo"><label for="fVara">Vara *</label><input type="text" id="fVara" maxlength="150" placeholder="Ex.: 3ª Vara Cível" required /></div>
+                    <div class="campo"><label for="fParteContraria">Parte contrária</label><input type="text" id="fParteContraria" maxlength="150" /></div>
+                    <div class="campo"><label for="fAdvogado">Advogado responsável *</label><select id="fAdvogado" required></select></div>
+                    <div class="campo"><label for="fFase">Fase processual *</label><select id="fFase" required></select></div>
+                    <div class="campo"><label for="fSituacao">Situação *</label><select id="fSituacao" required></select></div>
+                    <div class="campo"><label for="fData">Data de distribuição *</label><input type="date" id="fData" required /></div>
+                    <div class="campo"><label for="fValor">Valor da causa (R$)</label><input type="number" id="fValor" min="0" max="999999999999" step="0.01" /></div>
+                    <div class="campo campo--cheio"><label for="fPartes">Partes envolvidas</label><textarea id="fPartes" maxlength="5000" placeholder="Autor, réu, terceiros interessados..."></textarea></div>
+                    <div class="campo campo--cheio"><label for="fObs">Observações</label><textarea id="fObs" maxlength="5000"></textarea></div>
                   </div>
                 </div>
                 <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>

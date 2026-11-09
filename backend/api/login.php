@@ -17,8 +17,11 @@ $senha = (string) ($dados['senha'] ?? '');
 if ($email === '' || $senha === '') {
     erro('Preencha o e-mail e a senha.');
 }
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     erro('Digite um e-mail válido.');
+}
+if (mb_strlen($senha) > 100) {
+    erro('A senha excede o limite permitido.');
 }
 $email = mb_strtolower($email);
 

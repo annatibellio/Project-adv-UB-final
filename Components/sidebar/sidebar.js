@@ -27,7 +27,7 @@
     { chave: "documentos", rotulo: "Documentos", icone: "documentos", permissao: "documentos.ver" },
     { chave: "relatorios", rotulo: "Relatórios", icone: "relatorios", permissao: "relatorios.ver" },
     { chave: "auditoria", rotulo: "Auditoria", icone: "auditoria", master: true },
-    { chave: "configuracoes", rotulo: "Configurações", icone: "configuracoes", master: true },
+    { chave: "configuracoes", rotulo: "Configurações", icone: "configuracoes" },
   ];
 
   const svg = (nome) => '<svg class="sidebar__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[nome] + "</svg>";

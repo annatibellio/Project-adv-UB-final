@@ -186,7 +186,8 @@ O link "Esqueci minha senha" da tela de login está desativado. O código dele c
 | Cadastrar compromissos e audiências | Sim | Só se o admin liberar |
 | Ver relatórios | Sim | Só se o admin liberar |
 | Documentos marcados como restritos | Sim | Não |
-| Auditoria, usuários, permissões, sessões e configurações | Sim | Não |
+| Auditoria, usuários, permissões, sessões e configurações gerais | Sim | Não |
+| Consultar os próprios dados e trocar a própria senha | Sim | Sim |
 
 Ponto importante: **movimentar não é o mesmo que editar**. O estagiário registra uma movimentação nova e ela entra no histórico com o nome dele, mas não consegue alterar nem apagar uma movimentação que já existe. As movimentações não têm edição para ninguém. Se o admin lançar algo errado, ele exclui e registra de novo, e as duas ações ficam na auditoria.
 
@@ -197,7 +198,7 @@ Em **Configurações > Permissões** o admin pode liberar para o estagiário as 
 ## Usando o sistema
 
 ### Cadastrar um cliente (Master Admin)
-**Clientes > Novo cliente.** O CPF ou CNPJ é validado e não pode repetir. Clicando num cliente você vê os dados, os processos dele e o histórico de contatos.
+**Clientes > Novo cliente.** O CPF ou CNPJ é formatado e validado (incluindo os dígitos verificadores) e não pode repetir. Telefone e UF também são validados. Clicando num cliente você vê os dados, os processos dele e o histórico de contatos.
 
 ### Cadastrar um processo (Master Admin)
 1. Cadastre antes o cliente
@@ -226,7 +227,10 @@ Escolha o relatório (processos, clientes, movimentações, prazos ou atividades
 ### Auditoria (Master Admin)
 Lista tudo o que aconteceu: quem fez, quando, tipo da operação, o registro afetado e, nas edições, os valores de antes e depois (botão **Detalhes**). Os registros não podem ser alterados nem apagados, nem pelo sistema, porque o próprio banco bloqueia UPDATE e DELETE nessa tabela. Quando um processo é excluído, uma cópia dele, com movimentações, prazos e lista de documentos, fica guardada na auditoria. A identidade de quem fez a ação vem sempre da sessão no servidor, nunca de um campo do formulário.
 
-### Configurações (Master Admin)
+### Configurações
+O Estagiário pode consultar seus próprios dados e alterar a própria senha. Essa tela não dá acesso às configurações do escritório, aos usuários, às permissões nem às sessões de outras pessoas.
+
+### Configurações gerais (Master Admin)
 - **Escritório:** nome e dados institucionais (o nome aparece no menu e na tela de login)
 - **Preferências e alertas:** itens por página, dias de aviso para prazos e audiências
 - **Segurança:** tempo de inatividade da sessão, tamanho mínimo da senha, tentativas de login antes do bloqueio e tempo de bloqueio

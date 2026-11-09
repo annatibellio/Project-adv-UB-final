@@ -50,6 +50,8 @@
     editandoId = d ? d.id : null;
     $("tituloForm").textContent = d ? "Editar documento" : "Enviar documento";
     $("campoArquivo").hidden = !!d;   // ao editar só mudam os dados, o arquivo continua o mesmo
+    $("dArquivo").required = !d;
+    $("dArquivo").disabled = !!d;
     App.erroNoForm($("formDoc"), "");
     await carregarClientes();
     $("dNome").value = d ? d.nome : "";
@@ -82,10 +84,15 @@
         r = await App.api("documentos.php?id=" + editandoId, { metodo: "PUT", corpo: {
           nome: $("dNome").value, tipo: $("dTipo").value, processo_id: $("dProcessoId").value, cliente_id: $("dCliente").value, nivel_acesso: $("dNivel").value } });
       } else {
+        const arquivo = $("dArquivo").files[0];
+        if (!arquivo || arquivo.size > 10 * 1024 * 1024) {
+          App.erroNoForm($("formDoc"), arquivo ? "O arquivo deve ter no máximo 10 MB." : "Selecione um arquivo.");
+          return;
+        }
         const f = new FormData();
         f.append("nome", $("dNome").value); f.append("tipo", $("dTipo").value); f.append("processo_id", $("dProcessoId").value);
         f.append("cliente_id", $("dCliente").value); f.append("nivel_acesso", $("campoNivel").hidden ? "equipe" : $("dNivel").value);
-        if ($("dArquivo").files[0]) f.append("arquivo", $("dArquivo").files[0]);
+        f.append("arquivo", arquivo);
         r = await App.api("documentos.php", { metodo: "POST", formData: f });
       }
       App.fecharModal("modalDoc"); App.toast(r.mensagem, "sucesso"); carregar(paginaAtual);

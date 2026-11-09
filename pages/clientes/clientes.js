@@ -9,6 +9,9 @@
   let cliente = null;
 
   if (App.pode("clientes.criar")) $("btnNovo").hidden = false;
+  App.preencherSelect("cUf", L.ufs, "Selecione");
+  App.configurarDocumentoFiscal($("cDoc"), "cTipo");
+  App.configurarTelefone($("cTelefone"));
 
   async function carregar(pagina) {
     paginaAtual = pagina || 1;
@@ -40,13 +43,16 @@
     editandoId = c ? c.id : null;
     $("tituloForm").textContent = c ? "Editar cliente" : "Novo cliente";
     App.erroNoForm($("formCliente"), "");
+    $("formCliente").reset();
     const v = c || {};
     $("cTipo").value = v.tipo_pessoa || "PF";
     $("cTipo").dispatchEvent(new Event("change"));
     $("cDoc").value = v.cpf_cnpj ? App.cpfCnpj(v.cpf_cnpj) : "";
+    $("cDoc").dispatchEvent(new Event("input"));
     $("cNome").value = v.nome || "";
     $("cEmail").value = v.email || "";
     $("cTelefone").value = v.telefone || "";
+    $("cTelefone").dispatchEvent(new Event("input"));
     $("cEndereco").value = v.endereco || "";
     $("cCidade").value = v.cidade || "";
     $("cUf").value = v.uf || "";
@@ -119,9 +125,9 @@
     let html = "";
     if (App.pode("clientes.interacoes")) {
       html += '<form class="bloco-form" id="formInteracao" novalidate><h3>Registrar contato</h3><div class="form-grid">' +
-        '<div class="campo"><label for="iTipo">Tipo *</label><select id="iTipo"></select></div>' +
+        '<div class="campo"><label for="iTipo">Tipo *</label><select id="iTipo" required></select></div>' +
         '<div class="campo"><label for="iData">Data</label><input type="date" id="iData"></div>' +
-        '<div class="campo campo--cheio"><label for="iDescricao">O que foi tratado *</label><textarea id="iDescricao"></textarea></div></div>' +
+        '<div class="campo campo--cheio"><label for="iDescricao">O que foi tratado *</label><textarea id="iDescricao" maxlength="3000" required></textarea></div></div>' +
         '<div class="acoes-fim"><button type="submit" class="btn btn--primario">Registrar</button></div></form>';
     }
     html += cliente.interacoes.length

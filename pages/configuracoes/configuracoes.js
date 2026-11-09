@@ -1,6 +1,6 @@
 // Configurações (só master): escritório, preferências, segurança, usuários, permissões e sessões.
 (async function () {
-  await App.iniciar({ titulo: "Configurações", somenteMaster: true });
+  await App.iniciar({ titulo: "Configurações" });
   const L = App.estado.listas;
   const $ = (id) => document.getElementById(id);
   const carregados = {};
@@ -15,12 +15,54 @@
   }
   $("abas").addEventListener("click", (e) => { const b = e.target.closest("button[data-aba]"); if (b) mostrarAba(b.dataset.aba); });
 
+  if (!App.ehMaster()) {
+    const usuario = App.estado.usuario;
+    $("subtituloConfiguracoes").textContent = "Consulte seus dados e altere sua própria senha.";
+    $("contaNome").textContent = usuario.nome;
+    $("contaEmail").textContent = usuario.email;
+    $("contaPerfil").textContent = L.perfis[usuario.perfil] || usuario.perfil;
+    $("contaOab").textContent = usuario.oab || "—";
+    $("abas").querySelector('[data-conta-tab]').hidden = false;
+    mostrarAba("conta");
+
+    $("formSenhaEstagiario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const atual = $("senhaAtualConta").value;
+      const nova = $("senhaNovaConta").value;
+      if (nova !== $("senhaConfirmaConta").value) {
+        App.erroNoForm(e.target, "A confirmação não é igual à nova senha.");
+        return;
+      }
+      const botao = e.target.querySelector('button[type="submit"]');
+      botao.disabled = true;
+      try {
+        const r = await App.api("alterar_senha.php", { metodo: "POST", corpo: { senha_atual: atual, nova_senha: nova } });
+        e.target.reset();
+        App.erroNoForm(e.target, "");
+        App.toast(r.mensagem, "sucesso");
+      } catch (err) {
+        App.erroNoForm(e.target, err.message);
+      } finally {
+        botao.disabled = false;
+      }
+    });
+    return;
+  }
+
+  document.querySelectorAll("[data-admin-only]").forEach((el) => { el.hidden = false; });
+  $("abas").querySelector("[data-conta-tab]").hidden = true;
+  mostrarAba("escritorio");
+
   // ----- configurações gerais (três formulários com data-config) -----
   const cfg = (await App.api("configuracoes.php")).configuracoes;
   document.querySelectorAll("[data-config]").forEach((campo) => {
     const v = cfg[campo.dataset.config];
     if (campo.type === "checkbox") campo.checked = v === "1"; else campo.value = v ?? "";
   });
+  App.configurarDocumentoFiscal($("c_escritorio_cnpj"));
+  $("c_escritorio_cnpj").dispatchEvent(new Event("input"));
+  App.configurarTelefone($("c_escritorio_telefone"));
+  $("c_escritorio_telefone").dispatchEvent(new Event("input"));
   document.querySelectorAll("[data-form-config]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -62,13 +104,14 @@
     editandoUsuario = u ? u.id : null;
     $("tituloUsuario").textContent = u ? "Editar usuário" : "Novo usuário";
     $("rotuloSenha").textContent = u ? "Nova senha" : "Senha *";
-    $("ajudaSenha").textContent = u ? "Deixe em branco para manter a senha atual." : "Mínimo de " + 8 + " caracteres, com letras e números.";
+    $("ajudaSenha").textContent = u ? "Deixe em branco para manter a senha atual." : "Mínimo de " + (cfg.senha_min_tamanho || 8) + " caracteres, com letras e números.";
     App.erroNoForm($("formUsuario"), "");
     $("uNome").value = u ? u.nome : "";
     $("uEmail").value = u ? u.email : "";
     $("uOab").value = u ? u.oab || "" : "";
     $("uPerfil").value = u ? u.perfil : "estagiario";
     $("uSenha").value = "";
+    $("uSenha").required = !u;
     $("uAtivo").checked = u ? Number(u.ativo) === 1 : true;
     App.abrirModal("modalUsuario");
   }

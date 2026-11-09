@@ -144,6 +144,119 @@
     return doisDigitos(d.getHours()) + ":" + doisDigitos(d.getMinutes());
   };
 
+  App.validarCpf = function (valor) {
+    const cpf = String(valor || "").replace(/\D/g, "");
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+    for (let tamanho = 9; tamanho < 11; tamanho++) {
+      let soma = 0;
+      for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
+      if (Number(cpf[tamanho]) !== ((soma * 10) % 11) % 10) return false;
+    }
+    return true;
+  };
+
+  App.validarCnpj = function (valor) {
+    const cnpj = String(valor || "").replace(/\D/g, "");
+    if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+    for (const tamanho of [12, 13]) {
+      let soma = 0;
+      let peso = tamanho - 7;
+      for (let i = 0; i < tamanho; i++) {
+        soma += Number(cnpj[i]) * peso;
+        peso = peso === 2 ? 9 : peso - 1;
+      }
+      const digito = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+      if (Number(cnpj[tamanho]) !== digito) return false;
+    }
+    return true;
+  };
+
+  App.configurarDocumentoFiscal = function (campo, seletorTipo) {
+    const tipo = seletorTipo ? document.getElementById(seletorTipo) : null;
+    campo.dataset.validacao = tipo ? "cpf-cnpj" : "cnpj";
+    if (tipo) campo.dataset.tipoPessoa = seletorTipo;
+    const atualizar = () => {
+      const pessoa = tipo ? tipo.value : "PJ";
+      const maxDigitos = pessoa === "PF" ? 11 : 14;
+      const digitos = campo.value.replace(/\D/g, "").slice(0, maxDigitos);
+      campo.maxLength = pessoa === "PF" ? 14 : 18;
+      campo.placeholder = pessoa === "PF" ? "000.000.000-00" : "00.000.000/0000-00";
+      let formatado = digitos;
+      if (pessoa === "PF") {
+        formatado = digitos.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
+      } else {
+        formatado = digitos.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{2})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3/$4").replace(/^(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})(\d)/, "$1.$2.$3/$4-$5");
+      }
+      campo.value = formatado;
+      campo.setCustomValidity(!digitos || (pessoa === "PF" ? App.validarCpf(digitos) : App.validarCnpj(digitos))
+        ? ""
+        : (pessoa === "PF" ? "Informe um CPF válido, com 11 dígitos." : "Informe um CNPJ válido, com 14 dígitos."));
+    };
+    campo.addEventListener("input", atualizar);
+    if (tipo) tipo.addEventListener("change", atualizar);
+    atualizar();
+  };
+
+  App.configurarTelefone = function (campo) {
+    campo.dataset.validacao = "telefone";
+    campo.maxLength = 22;
+    campo.addEventListener("input", () => {
+      const internacional = /^\s*\+55/.test(campo.value);
+      let digitos = campo.value.replace(/\D/g, "").slice(0, internacional ? 13 : 11);
+      if (internacional) digitos = digitos.slice(2);
+      const ddd = digitos.slice(0, 2);
+      const local = digitos.slice(2);
+      let formatado = ddd ? "(" + ddd + (digitos.length >= 2 ? ") " : "") : "";
+      if (local.length > 4) {
+        formatado += local.slice(0, local.length > 8 ? 5 : 4) + "-" + local.slice(local.length > 8 ? 5 : 4);
+      } else {
+        formatado += local;
+      }
+      campo.value = (internacional ? "+55 " : "") + formatado;
+    });
+  };
+
+  App.configurarNumeroCnj = function (campo) {
+    campo.dataset.validacao = "cnj";
+    campo.maxLength = 25;
+    campo.addEventListener("input", () => {
+      const d = campo.value.replace(/\D/g, "").slice(0, 20);
+      campo.value = d
+        .replace(/^(\d{7})(\d)/, "$1-$2")
+        .replace(/^(\d{7}-\d{2})(\d)/, "$1.$2")
+        .replace(/^(\d{7}-\d{2}\.\d{4})(\d)/, "$1.$2")
+        .replace(/^(\d{7}-\d{2}\.\d{4}\.\d)(\d)/, "$1.$2")
+        .replace(/^(\d{7}-\d{2}\.\d{4}\.\d\.\d{2})(\d)/, "$1.$2");
+    });
+  };
+
+  document.addEventListener("submit", (evento) => {
+    const form = evento.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    form.querySelectorAll("[data-validacao]").forEach((campo) => {
+      const valor = campo.value.trim();
+      let mensagem = "";
+      if (valor && campo.dataset.validacao === "cpf-cnpj") {
+        const ehCpf = document.getElementById(campo.dataset.tipoPessoa).value === "PF";
+        if (!(ehCpf ? App.validarCpf(valor) : App.validarCnpj(valor))) mensagem = ehCpf ? "Informe um CPF válido, com 11 dígitos." : "Informe um CNPJ válido, com 14 dígitos.";
+      } else if (valor && campo.dataset.validacao === "cnpj" && !App.validarCnpj(valor)) {
+        mensagem = "Informe um CNPJ válido, com 14 dígitos.";
+      } else if (valor && campo.dataset.validacao === "cnj" && !/^\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}$/.test(valor)) {
+        mensagem = "Informe o número CNJ completo no formato indicado.";
+      } else if (valor && campo.dataset.validacao === "telefone") {
+        const digitos = valor.replace(/\D/g, "");
+        if (!/^(?:\d{10,11}|55\d{10,11})$/.test(digitos)) mensagem = "Informe um telefone com DDD e 10 ou 11 dígitos.";
+      } else if (valor && campo.dataset.validacao === "processo" && !document.getElementById(campo.dataset.idRelacionado).value) {
+        mensagem = "Escolha um processo da lista.";
+      }
+      campo.setCustomValidity(mensagem);
+    });
+    if (!form.reportValidity()) {
+      evento.preventDefault();
+      evento.stopImmediatePropagation();
+    }
+  }, true);
+
   // Etiqueta colorida para status
   const CORES_STATUS = {
     "Em andamento": "verde", "Aguardando": "amarela", "Suspenso": "amarela", "Concluso": "azul", "Arquivado": "",
@@ -177,11 +290,17 @@
   // Um modal é um <div class="modal-fundo" hidden> com um <div class="modal"> dentro.
   const modaisAbertos = [];
   function atualizarRolagem() { document.body.classList.toggle("sem-rolagem", modaisAbertos.length > 0); }
+  function ordenarModais() {
+    modaisAbertos.forEach((modal, indice) => { modal.style.zIndex = String(200 + indice); });
+  }
 
   App.abrirModal = function (el) {
     if (typeof el === "string") el = document.getElementById(el);
     el.hidden = false;
+    const existente = modaisAbertos.indexOf(el);
+    if (existente !== -1) modaisAbertos.splice(existente, 1);
     modaisAbertos.push(el);
+    ordenarModais();
     atualizarRolagem();
     const foco = el.querySelector("input:not([type=hidden]):not([disabled]), select, textarea");
     if (foco) setTimeout(() => foco.focus(), 30);
@@ -191,6 +310,8 @@
     el.hidden = true;
     const i = modaisAbertos.indexOf(el);
     if (i !== -1) modaisAbertos.splice(i, 1);
+    el.style.zIndex = "";
+    ordenarModais();
     atualizarRolagem();
   };
   document.addEventListener("click", (e) => {
@@ -281,6 +402,8 @@
   // Campo de busca de processo: o usuário digita parte do número ou do cliente e escolhe na lista.
   // Guarda o id escolhido no input hidden.
   App.buscaProcesso = function (input, oculto, datalist) {
+    input.dataset.validacao = "processo";
+    input.dataset.idRelacionado = oculto.id;
     const achados = {};
     let tempo = null;
     input.addEventListener("input", () => {

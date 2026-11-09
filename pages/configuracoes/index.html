@@ -16,36 +16,37 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Configurações</h1>
-              <p class="page-subtitle">Dados do escritório, usuários, permissões e segurança.</p>
+              <p class="page-subtitle" id="subtituloConfiguracoes">Dados do escritório, usuários, permissões e segurança.</p>
             </div>
           </div>
 
           <div class="abas" id="abas" role="tablist">
-            <button type="button" data-aba="escritorio" class="ativa">Escritório</button>
-            <button type="button" data-aba="preferencias">Preferências e alertas</button>
-            <button type="button" data-aba="seguranca">Segurança</button>
-            <button type="button" data-aba="usuarios">Usuários</button>
-            <button type="button" data-aba="permissoes">Permissões</button>
-            <button type="button" data-aba="sessoes">Sessões</button>
+            <button type="button" data-aba="escritorio" data-admin-only hidden>Escritório</button>
+            <button type="button" data-aba="preferencias" data-admin-only hidden>Preferências e alertas</button>
+            <button type="button" data-aba="seguranca" data-admin-only hidden>Segurança</button>
+            <button type="button" data-aba="usuarios" data-admin-only hidden>Usuários</button>
+            <button type="button" data-aba="permissoes" data-admin-only hidden>Permissões</button>
+            <button type="button" data-aba="sessoes" data-admin-only hidden>Sessões</button>
+            <button type="button" data-aba="conta" data-conta-tab hidden>Minha conta</button>
           </div>
 
-          <section class="card" data-painel="escritorio">
+          <section class="card" data-painel="escritorio" data-admin-only hidden>
             <h2 class="card__titulo">Dados do escritório</h2>
             <form data-form-config novalidate>
               <div class="form-grid">
-                <div class="campo campo--cheio"><label for="c_escritorio_nome">Nome do escritório *</label><input type="text" id="c_escritorio_nome" data-config="escritorio_nome" /></div>
-                <div class="campo"><label for="c_escritorio_cnpj">CNPJ</label><input type="text" id="c_escritorio_cnpj" data-config="escritorio_cnpj" /></div>
-                <div class="campo"><label for="c_escritorio_oab">Registro na OAB</label><input type="text" id="c_escritorio_oab" data-config="escritorio_oab" /></div>
-                <div class="campo campo--cheio"><label for="c_escritorio_endereco">Endereço</label><input type="text" id="c_escritorio_endereco" data-config="escritorio_endereco" /></div>
-                <div class="campo"><label for="c_escritorio_telefone">Telefone</label><input type="text" id="c_escritorio_telefone" data-config="escritorio_telefone" /></div>
-                <div class="campo"><label for="c_escritorio_email">E-mail</label><input type="email" id="c_escritorio_email" data-config="escritorio_email" /></div>
-                <div class="campo campo--cheio"><label for="c_escritorio_site">Site</label><input type="text" id="c_escritorio_site" data-config="escritorio_site" /></div>
+                <div class="campo campo--cheio"><label for="c_escritorio_nome">Nome do escritório *</label><input type="text" id="c_escritorio_nome" maxlength="150" data-config="escritorio_nome" required /></div>
+                <div class="campo"><label for="c_escritorio_cnpj">CNPJ</label><input type="text" id="c_escritorio_cnpj" maxlength="18" inputmode="numeric" data-config="escritorio_cnpj" /></div>
+                <div class="campo"><label for="c_escritorio_oab">Registro na OAB</label><input type="text" id="c_escritorio_oab" maxlength="60" data-config="escritorio_oab" /></div>
+                <div class="campo campo--cheio"><label for="c_escritorio_endereco">Endereço</label><input type="text" id="c_escritorio_endereco" maxlength="200" data-config="escritorio_endereco" /></div>
+                <div class="campo"><label for="c_escritorio_telefone">Telefone</label><input type="tel" id="c_escritorio_telefone" data-config="escritorio_telefone" /></div>
+                <div class="campo"><label for="c_escritorio_email">E-mail</label><input type="email" id="c_escritorio_email" maxlength="150" data-config="escritorio_email" /></div>
+                <div class="campo campo--cheio"><label for="c_escritorio_site">Site</label><input type="url" id="c_escritorio_site" maxlength="150" placeholder="https://exemplo.com.br" data-config="escritorio_site" /></div>
               </div>
               <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar dados</button></div>
             </form>
           </section>
 
-          <section class="card" data-painel="preferencias" hidden>
+          <section class="card" data-painel="preferencias" data-admin-only hidden>
             <h2 class="card__titulo">Preferências do sistema e alertas</h2>
             <form data-form-config novalidate>
               <div class="form-grid">
@@ -60,7 +61,7 @@
             </form>
           </section>
 
-          <section class="card" data-painel="seguranca" hidden>
+          <section class="card" data-painel="seguranca" data-admin-only hidden>
             <h2 class="card__titulo">Segurança e sessões</h2>
             <form data-form-config novalidate>
               <div class="form-grid">
@@ -73,7 +74,7 @@
             </form>
           </section>
 
-          <section class="card card--flush" data-painel="usuarios" hidden>
+          <section class="card card--flush" data-painel="usuarios" data-admin-only hidden>
             <div class="card__cabecalho">
               <h2 class="card__titulo">Usuários do sistema</h2>
               <button class="btn btn--primario btn--pequeno" id="btnNovoUsuario">Novo usuário</button>
@@ -86,7 +87,7 @@
             </div>
           </section>
 
-          <section class="card" data-painel="permissoes" hidden>
+          <section class="card" data-painel="permissoes" data-admin-only hidden>
             <h2 class="card__titulo">Permissões do perfil Estagiário</h2>
             <p class="ajuda">Marque o que o estagiário pode fazer. Editar dados, excluir registros e administrar o sistema continuam só com o Master Admin e não aparecem aqui.</p>
             <form id="formPermissoes" class="topo-ajuda" novalidate>
@@ -95,7 +96,7 @@
             </form>
           </section>
 
-          <section class="card card--flush" data-painel="sessoes" hidden>
+          <section class="card card--flush" data-painel="sessoes" data-admin-only hidden>
             <div class="card__cabecalho">
               <h2 class="card__titulo">Sessões abertas</h2>
               <button class="btn btn--secundario btn--pequeno" id="btnAtualizarSessoes">Atualizar</button>
@@ -108,17 +109,37 @@
             </div>
           </section>
 
+          <section class="card" data-painel="conta" hidden>
+            <h2 class="card__titulo">Minha conta</h2>
+            <dl class="lista-dados">
+              <div><dt>Nome</dt><dd id="contaNome"></dd></div>
+              <div><dt>E-mail</dt><dd id="contaEmail"></dd></div>
+              <div><dt>Perfil</dt><dd id="contaPerfil"></dd></div>
+              <div><dt>OAB</dt><dd id="contaOab"></dd></div>
+            </dl>
+            <form id="formSenhaEstagiario" class="topo-ajuda" novalidate>
+              <h3>Alterar minha senha</h3>
+              <div class="form-grid">
+                <div class="campo campo--cheio"><label for="senhaAtualConta">Senha atual *</label><input type="password" id="senhaAtualConta" autocomplete="current-password" maxlength="100" required /></div>
+                <div class="campo"><label for="senhaNovaConta">Nova senha *</label><input type="password" id="senhaNovaConta" autocomplete="new-password" maxlength="100" required /></div>
+                <div class="campo"><label for="senhaConfirmaConta">Repita a nova senha *</label><input type="password" id="senhaConfirmaConta" autocomplete="new-password" maxlength="100" required /></div>
+              </div>
+              <p class="ajuda">A senha precisa cumprir as regras definidas pelo administrador. As outras sessões da sua conta serão encerradas.</p>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar nova senha</button></div>
+            </form>
+          </section>
+
           <div class="modal-fundo" id="modalUsuario" hidden>
             <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloUsuario">
               <form id="formUsuario" novalidate>
                 <div class="modal__cabecalho"><h2 id="tituloUsuario">Novo usuário</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
                 <div class="modal__corpo">
                   <div class="form-grid">
-                    <div class="campo campo--cheio"><label for="uNome">Nome *</label><input type="text" id="uNome" /></div>
-                    <div class="campo"><label for="uEmail">E-mail *</label><input type="email" id="uEmail" autocomplete="off" /></div>
-                    <div class="campo"><label for="uOab">OAB</label><input type="text" id="uOab" /></div>
-                    <div class="campo"><label for="uPerfil">Perfil *</label><select id="uPerfil"></select></div>
-                    <div class="campo"><label for="uSenha" id="rotuloSenha">Senha *</label><input type="password" id="uSenha" autocomplete="new-password" />
+                    <div class="campo campo--cheio"><label for="uNome">Nome *</label><input type="text" id="uNome" maxlength="150" required /></div>
+                    <div class="campo"><label for="uEmail">E-mail *</label><input type="email" id="uEmail" maxlength="150" autocomplete="off" required /></div>
+                    <div class="campo"><label for="uOab">OAB</label><input type="text" id="uOab" maxlength="30" /></div>
+                    <div class="campo"><label for="uPerfil">Perfil *</label><select id="uPerfil" required></select></div>
+                    <div class="campo"><label for="uSenha" id="rotuloSenha">Senha *</label><input type="password" id="uSenha" maxlength="100" autocomplete="new-password" />
                       <span class="ajuda" id="ajudaSenha"></span></div>
                     <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="uAtivo" checked /> Usuário ativo</label></div>
                   </div>

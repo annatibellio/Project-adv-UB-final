@@ -3,6 +3,7 @@
   await App.iniciar({ titulo: "Processos", permissao: "processos.ver" });
   const L = App.estado.listas;
   const $ = (id) => document.getElementById(id);
+  App.configurarNumeroCnj($("fNumero"));
 
   let paginaAtual = 1;
   let editandoId = null;     // id do processo no formulário (null = novo)
@@ -72,6 +73,7 @@
 
     const p = processo || {};
     $("fNumero").value = p.numero_cnj || "";
+    $("fNumero").dispatchEvent(new Event("input"));
     $("fCliente").value = p.cliente_id || "";
     $("fArea").value = p.area || "";
     $("fTribunal").value = p.tribunal || "";
@@ -165,11 +167,11 @@
     // O estagiário também registra movimentação: cada uma entra como evento novo
     if (App.pode("movimentacoes.registrar")) {
       html += '<form class="bloco-form" id="formMov" novalidate><h3>Registrar movimentação</h3><div class="form-grid">' +
-        '<div class="campo"><label for="mTipo">Tipo *</label><select id="mTipo"></select></div>' +
+        '<div class="campo"><label for="mTipo">Tipo *</label><select id="mTipo" required></select></div>' +
         '<div class="campo"><label for="mFase">Mudar a fase para</label><select id="mFase"></select></div>' +
         '<div class="campo"><label for="mData">Data</label><input type="date" id="mData"></div>' +
         '<div class="campo"><label for="mHora">Hora</label><input type="time" id="mHora"></div>' +
-        '<div class="campo campo--cheio"><label for="mDescricao">Descrição *</label><textarea id="mDescricao"></textarea>' +
+        '<div class="campo campo--cheio"><label for="mDescricao">Descrição *</label><textarea id="mDescricao" maxlength="5000" required></textarea>' +
         '<span class="ajuda">O registro entra no histórico com o seu nome. Depois de salvo, ele não pode ser editado.</span></div></div>' +
         '<div class="acoes-fim"><button type="submit" class="btn btn--primario">Registrar</button></div></form>';
     }
@@ -225,9 +227,9 @@
     let html = "";
     if (App.pode("documentos.enviar")) {
       html += '<form class="bloco-form" id="formDoc" novalidate><h3>Enviar documento</h3><div class="form-grid">' +
-        '<div class="campo"><label for="dNome">Nome *</label><input type="text" id="dNome"></div>' +
-        '<div class="campo"><label for="dTipo">Tipo *</label><select id="dTipo"></select></div>' +
-        '<div class="campo campo--cheio"><label for="dArquivo">Arquivo *</label><input type="file" id="dArquivo"><span class="ajuda">Até 10 MB. PDF, Word, Excel, imagens e texto.</span></div></div>' +
+        '<div class="campo"><label for="dNome">Nome *</label><input type="text" id="dNome" maxlength="200" required></div>' +
+        '<div class="campo"><label for="dTipo">Tipo *</label><select id="dTipo" required></select></div>' +
+        '<div class="campo campo--cheio"><label for="dArquivo">Arquivo *</label><input type="file" id="dArquivo" required><span class="ajuda">Até 10 MB. PDF, Word, Excel, imagens e texto.</span></div></div>' +
         '<div class="acoes-fim"><button type="submit" class="btn btn--primario">Enviar</button></div></form>';
     }
     html += lista.length
@@ -241,9 +243,14 @@
       App.preencherSelect("dTipo", L.tiposDocumento);
       $("formDoc").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const arquivo = $("dArquivo").files[0];
+        if (!arquivo || arquivo.size > 10 * 1024 * 1024) {
+          App.erroNoForm($("formDoc"), arquivo ? "O arquivo deve ter no máximo 10 MB." : "Selecione um arquivo.");
+          return;
+        }
         const f = new FormData();
         f.append("nome", $("dNome").value); f.append("tipo", $("dTipo").value); f.append("processo_id", detalhe.id);
-        if ($("dArquivo").files[0]) f.append("arquivo", $("dArquivo").files[0]);
+        f.append("arquivo", arquivo);
         const botao = e.target.querySelector("button[type=submit]");
         botao.disabled = true;
         try {

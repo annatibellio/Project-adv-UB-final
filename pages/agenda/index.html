@@ -49,14 +49,14 @@
                 <div class="modal__cabecalho"><h2 id="tituloForm">Novo compromisso</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
                 <div class="modal__corpo">
                   <div class="form-grid">
-                    <div class="campo campo--cheio"><label for="kTitulo">Título *</label><input type="text" id="kTitulo" /></div>
-                    <div class="campo"><label for="kTipo">Tipo *</label><select id="kTipo"></select></div>
-                    <div class="campo"><label for="kData">Data *</label><input type="date" id="kData" /></div>
+                    <div class="campo campo--cheio"><label for="kTitulo">Título *</label><input type="text" id="kTitulo" maxlength="200" required /></div>
+                    <div class="campo"><label for="kTipo">Tipo *</label><select id="kTipo" required></select></div>
+                    <div class="campo"><label for="kData">Data *</label><input type="date" id="kData" required /></div>
                     <div class="campo"><label for="kHora">Hora</label><input type="time" id="kHora" /></div>
                     <div class="campo"><label for="kProcesso">Processo (opcional)</label>
-                      <input type="text" id="kProcesso" list="listaProcessos" autocomplete="off" placeholder="Número ou cliente" />
+                      <input type="text" id="kProcesso" maxlength="200" list="listaProcessos" autocomplete="off" placeholder="Número ou cliente" />
                       <input type="hidden" id="kProcessoId" /><datalist id="listaProcessos"></datalist></div>
-                    <div class="campo campo--cheio"><label for="kDescricao">Descrição</label><textarea id="kDescricao"></textarea></div>
+                    <div class="campo campo--cheio"><label for="kDescricao">Descrição</label><textarea id="kDescricao" maxlength="3000"></textarea></div>
                   </div>
                 </div>
                 <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>

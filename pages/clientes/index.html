@@ -23,7 +23,7 @@
 
           <form class="card" id="formFiltros">
             <div class="filtros">
-              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" placeholder="Nome, CPF/CNPJ ou e-mail" /></div>
+              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" maxlength="150" placeholder="Nome, CPF/CNPJ ou e-mail" /></div>
               <div class="campo"><label for="fAtivo">Situação</label>
                 <select id="fAtivo"><option value="">Todos</option><option value="1">Ativos</option><option value="0">Inativos</option></select></div>
               <div class="filtros__acoes">
@@ -49,15 +49,15 @@
                 <div class="modal__cabecalho"><h2 id="tituloForm">Novo cliente</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
                 <div class="modal__corpo">
                   <div class="form-grid">
-                    <div class="campo"><label for="cTipo">Tipo de pessoa *</label><select id="cTipo"><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></div>
-                    <div class="campo"><label for="cDoc" id="rotuloDoc">CPF *</label><input type="text" id="cDoc" inputmode="numeric" /></div>
-                    <div class="campo campo--cheio"><label for="cNome">Nome *</label><input type="text" id="cNome" /></div>
-                    <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" /></div>
-                    <div class="campo"><label for="cTelefone">Telefone</label><input type="text" id="cTelefone" /></div>
-                    <div class="campo campo--cheio"><label for="cEndereco">Endereço</label><input type="text" id="cEndereco" /></div>
-                    <div class="campo"><label for="cCidade">Cidade</label><input type="text" id="cCidade" /></div>
-                    <div class="campo"><label for="cUf">UF</label><input type="text" id="cUf" maxlength="2" /></div>
-                    <div class="campo campo--cheio"><label for="cObs">Observações</label><textarea id="cObs"></textarea></div>
+                    <div class="campo"><label for="cTipo">Tipo de pessoa *</label><select id="cTipo" required><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></div>
+                    <div class="campo"><label for="cDoc" id="rotuloDoc">CPF *</label><input type="text" id="cDoc" inputmode="numeric" maxlength="14" autocomplete="off" required /></div>
+                    <div class="campo campo--cheio"><label for="cNome">Nome *</label><input type="text" id="cNome" maxlength="150" required /></div>
+                    <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" maxlength="150" /></div>
+                    <div class="campo"><label for="cTelefone">Telefone</label><input type="tel" id="cTelefone" autocomplete="tel" /></div>
+                    <div class="campo campo--cheio"><label for="cEndereco">Endereço</label><input type="text" id="cEndereco" maxlength="200" /></div>
+                    <div class="campo"><label for="cCidade">Cidade</label><input type="text" id="cCidade" maxlength="80" /></div>
+                    <div class="campo"><label for="cUf">UF</label><select id="cUf"></select></div>
+                    <div class="campo campo--cheio"><label for="cObs">Observações</label><textarea id="cObs" maxlength="5000"></textarea></div>
                     <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="cAtivo" checked /> Cliente ativo</label></div>
                   </div>
                 </div>

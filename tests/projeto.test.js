@@ -113,3 +113,33 @@ test("o CSS das páginas usa as variáveis globais (sem cores soltas)", () => {
     assert.doesNotMatch(css, /#[0-9a-fA-F]{3,6}\b/, `${f} usa cor fixa fora das variáveis`);
   }
 });
+
+test("documentos, telefones, CNJ e UF têm validação de formulário e no servidor", () => {
+  const app = ler("Components/app.js");
+  assert.match(app, /App\.validarCpf/);
+  assert.match(app, /App\.validarCnpj/);
+  assert.match(app, /App\.configurarNumeroCnj/);
+  assert.match(app, /form\.reportValidity\(\)/);
+  assert.match(ler("backend/config/helpers.php"), /function telefoneValido/);
+  assert.match(ler("backend/config/helpers.php"), /'ufs'\s*=>/);
+  assert.match(ler("backend/api/clientes.php"), /cpfValido\(\$c\['cpf_cnpj'\]\)/);
+  assert.match(ler("backend/api/clientes.php"), /'tipo'\s*=>\s*'telefone'/);
+  assert.match(ler("pages/clientes/index.html"), /<select id="cUf"/);
+  assert.match(ler("pages/processos/index.html"), /id="fNumero"[^>]*required/);
+});
+
+test("modais aninhados ficam na ordem correta para editar e salvar", () => {
+  const app = ler("Components/app.js");
+  assert.match(app, /function ordenarModais/);
+  assert.match(app, /modal\.style\.zIndex = String\(200 \+ indice\)/);
+  assert.match(ler("pages/clientes/clientes.js"), /App\.abrirModal\("modalCliente"\)/);
+});
+
+test("configurações do estagiário são limitadas e a senha continua persistida pela API", () => {
+  const js = ler("pages/configuracoes/configuracoes.js");
+  const html = ler("pages/configuracoes/index.html");
+  assert.match(js, /if \(!App\.ehMaster\(\)\)/);
+  assert.match(js, /alterar_senha\.php/);
+  assert.match(html, /data-painel="conta"/);
+  assert.match(ler("backend/api/configuracoes.php"), /exigirPermissao\('configuracoes\.gerenciar'\)/);
+});

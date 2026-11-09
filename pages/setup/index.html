@@ -20,14 +20,14 @@
           <h2>Criar o MASTER ADMIN</h2>
           <div class="campo">
             <label for="token">Token de instalação</label>
-            <input type="password" id="token" autocomplete="off" />
+            <input type="password" id="token" maxlength="512" autocomplete="off" required />
             <span class="ajuda">É o valor de SETUP_TOKEN que você colocou no arquivo .env.</span>
           </div>
-          <div class="campo"><label for="nome">Nome completo</label><input type="text" id="nome" autocomplete="name" /></div>
-          <div class="campo"><label for="email">E-mail</label><input type="email" id="email" autocomplete="username" /></div>
-          <div class="campo"><label for="oab">OAB (opcional)</label><input type="text" id="oab" /></div>
-          <div class="campo"><label for="senha">Senha</label><input type="password" id="senha" autocomplete="new-password" /><span class="ajuda">Mínimo de 8 caracteres, com letras e números.</span></div>
-          <div class="campo"><label for="confirmar">Repita a senha</label><input type="password" id="confirmar" autocomplete="new-password" /></div>
+          <div class="campo"><label for="nome">Nome completo</label><input type="text" id="nome" maxlength="150" autocomplete="name" required /></div>
+          <div class="campo"><label for="email">E-mail</label><input type="email" id="email" maxlength="150" autocomplete="username" required /></div>
+          <div class="campo"><label for="oab">OAB (opcional)</label><input type="text" id="oab" maxlength="30" /></div>
+          <div class="campo"><label for="senha">Senha</label><input type="password" id="senha" maxlength="100" autocomplete="new-password" required /><span class="ajuda">Mínimo de 8 caracteres, com letras e números.</span></div>
+          <div class="campo"><label for="confirmar">Repita a senha</label><input type="password" id="confirmar" maxlength="100" autocomplete="new-password" required /></div>
           <button type="submit" class="btn btn--primario btn--cheio">Criar administrador</button>
         </form>
         <div class="login__form"><div class="aviso" id="avisoSetup" hidden></div></div>

@@ -20,12 +20,12 @@ function regrasCliente(): array
     return [
         'tipo_pessoa' => ['rotulo' => 'Tipo de pessoa', 'tipo' => 'enum', 'opcoes' => ['PF', 'PJ'], 'obrigatorio' => true],
         'nome'        => ['rotulo' => 'Nome', 'max' => 150, 'obrigatorio' => true],
-        'cpf_cnpj'    => ['rotulo' => 'CPF/CNPJ', 'max' => 30, 'obrigatorio' => true],
+        'cpf_cnpj'    => ['rotulo' => 'CPF/CNPJ', 'max' => 18, 'obrigatorio' => true],
         'email'       => ['rotulo' => 'E-mail', 'tipo' => 'email'],
-        'telefone'    => ['rotulo' => 'Telefone', 'max' => 30],
+        'telefone'    => ['rotulo' => 'Telefone', 'tipo' => 'telefone'],
         'endereco'    => ['rotulo' => 'Endereço', 'max' => 200],
         'cidade'      => ['rotulo' => 'Cidade', 'max' => 80],
-        'uf'          => ['rotulo' => 'UF', 'max' => 2],
+        'uf'          => ['rotulo' => 'UF', 'tipo' => 'enum', 'opcoes' => listasSistema()['ufs']],
         'observacoes' => ['rotulo' => 'Observações', 'max' => 5000],
         'ativo'       => ['rotulo' => 'Ativo', 'tipo' => 'bool'],
     ];
@@ -34,6 +34,10 @@ function regrasCliente(): array
 // Valida o formulário e confere o CPF ou CNPJ conforme o tipo de pessoa
 function validarCliente(array $entrada): array
 {
+    if (isset($entrada['uf']) && !is_string($entrada['uf'])) {
+        erro('Escolha uma UF válida.');
+    }
+    $entrada['uf'] = strtoupper(trim((string) ($entrada['uf'] ?? '')));
     $c = validarCampos($entrada, regrasCliente());
     $c['cpf_cnpj'] = soNumeros($c['cpf_cnpj']);
 

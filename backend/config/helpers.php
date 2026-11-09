@@ -63,6 +63,7 @@ function listasSistema(): array
         'statusAudiencia'  => ['Agendada', 'Confirmada', 'Realizada', 'Cancelada'],
         'statusPrazo'      => ['pendente', 'cumprido', 'cancelado'],
         'tiposInteracao'   => ['Ligação', 'Reunião', 'E-mail', 'Mensagem', 'Outro'],
+        'ufs'              => ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'],
         'perfis'           => ['master_admin' => 'Master Admin', 'estagiario' => 'Estagiário'],
     ];
 }
@@ -153,10 +154,16 @@ function horaValida($hora): bool
     return is_string($hora) && (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hora);
 }
 
+function telefoneValido(string $telefone): bool
+{
+    $digitos = soNumeros($telefone);
+    return (bool) preg_match('/^(?:\d{10,11}|55\d{10,11})$/', $digitos);
+}
+
 /**
  * Valida os campos de um formulário seguindo uma lista de regras.
  * Exemplo de regra: 'nome' => ['rotulo' => 'Nome', 'tipo' => 'texto', 'max' => 150, 'obrigatorio' => true]
- * Tipos: texto, email, data, hora, int, decimal, bool, enum (com 'opcoes').
+ * Tipos: texto, email, telefone, url, data, hora, int, decimal, bool, enum (com 'opcoes').
  * Campos opcionais vazios voltam como null.
  */
 function validarCampos(array $entrada, array $regras): array
@@ -196,6 +203,18 @@ function validarCampos(array $entrada, array $regras): array
                     erro("Digite um e-mail válido em \"$rotulo\".");
                 }
                 $valor = mb_strtolower($valor);
+                break;
+
+            case 'telefone':
+                if (!is_string($valor) || mb_strlen($valor) > 22 || !telefoneValido($valor)) {
+                    erro("Digite um telefone com DDD válido em \"$rotulo\".");
+                }
+                break;
+
+            case 'url':
+                if (!is_string($valor) || mb_strlen($valor) > ($r['max'] ?? 255) || !filter_var($valor, FILTER_VALIDATE_URL)) {
+                    erro("Digite um endereço de site válido em \"$rotulo\".");
+                }
                 break;
 
             case 'data':

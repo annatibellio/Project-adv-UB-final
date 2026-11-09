@@ -20,12 +20,12 @@ function regrasConfiguracoes(): array
 {
     return [
         'escritorio_nome'     => ['rotulo' => 'Nome do escritório', 'max' => 150, 'obrigatorio' => true],
-        'escritorio_cnpj'     => ['rotulo' => 'CNPJ', 'max' => 30],
+        'escritorio_cnpj'     => ['rotulo' => 'CNPJ', 'max' => 18],
         'escritorio_oab'      => ['rotulo' => 'Registro na OAB', 'max' => 60],
         'escritorio_endereco' => ['rotulo' => 'Endereço', 'max' => 200],
-        'escritorio_telefone' => ['rotulo' => 'Telefone', 'max' => 30],
+        'escritorio_telefone' => ['rotulo' => 'Telefone', 'tipo' => 'telefone'],
         'escritorio_email'    => ['rotulo' => 'E-mail', 'tipo' => 'email'],
-        'escritorio_site'     => ['rotulo' => 'Site', 'max' => 150],
+        'escritorio_site'     => ['rotulo' => 'Site', 'tipo' => 'url', 'max' => 150],
         'itens_por_pagina'    => ['rotulo' => 'Itens por página', 'tipo' => 'int', 'min' => 5, 'max' => 100],
         'prazo_alerta_dias'   => ['rotulo' => 'Dias de alerta de prazos', 'tipo' => 'int', 'min' => 1, 'max' => 60],
         'alerta_prazos_ativo' => ['rotulo' => 'Alerta de prazos', 'tipo' => 'bool'],
@@ -64,6 +64,13 @@ if ($metodo === 'PUT') {
     }
 
     $validos = validarCampos($entrada, $enviadas);
+    if (array_key_exists('escritorio_cnpj', $validos) && $validos['escritorio_cnpj'] !== null) {
+        $cnpj = soNumeros($validos['escritorio_cnpj']);
+        if (!cnpjValido($cnpj)) {
+            erro('Informe um CNPJ válido, com 14 dígitos.');
+        }
+        $validos['escritorio_cnpj'] = $cnpj;
+    }
     $antes = todasConfiguracoes(true);
 
     $novos = [];

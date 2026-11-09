@@ -10,8 +10,7 @@
 --  4) Entre no sistema com o administrador inicial (veja mais abaixo no arquivo).
 --
 -- Este arquivo NÃO insere clientes nem processos. Só cria o administrador inicial
--- (admin@advub.com / Admin@2026), que você deve trocar a senha no primeiro acesso.
--- Pode ser importado de novo sem dar erro (usa IF NOT EXISTS / INSERT IGNORE).
+-- (admin@advub.com / Admin@2026).
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS `advub`

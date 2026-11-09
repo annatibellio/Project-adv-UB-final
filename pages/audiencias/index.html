@@ -26,7 +26,7 @@
               <div class="campo"><label for="fInicio">De</label><input type="date" id="fInicio" /></div>
               <div class="campo"><label for="fFim">Até</label><input type="date" id="fFim" /></div>
               <div class="campo"><label for="fStatus">Status</label><select id="fStatus"></select></div>
-              <div class="campo"><label for="fVara">Local ou vara</label><input type="text" id="fVara" /></div>
+              <div class="campo"><label for="fVara">Local ou vara</label><input type="text" id="fVara" maxlength="150" /></div>
               <div class="filtros__acoes">
                 <button type="submit" class="btn btn--primario">Pesquisar</button>
                 <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
@@ -51,15 +51,15 @@
                 <div class="modal__corpo">
                   <div class="form-grid">
                     <div class="campo campo--cheio"><label for="aProcesso">Processo (opcional)</label>
-                      <input type="text" id="aProcesso" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
+                      <input type="text" id="aProcesso" maxlength="200" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
                       <input type="hidden" id="aProcessoId" /><datalist id="listaProcessos"></datalist></div>
-                    <div class="campo"><label for="aData">Data *</label><input type="date" id="aData" /></div>
-                    <div class="campo"><label for="aHora">Hora *</label><input type="time" id="aHora" /></div>
-                    <div class="campo"><label for="aTipo">Tipo *</label><select id="aTipo"></select></div>
+                    <div class="campo"><label for="aData">Data *</label><input type="date" id="aData" required /></div>
+                    <div class="campo"><label for="aHora">Hora *</label><input type="time" id="aHora" required /></div>
+                    <div class="campo"><label for="aTipo">Tipo *</label><select id="aTipo" required></select></div>
                     <div class="campo"><label for="aStatus">Status</label><select id="aStatus"></select></div>
-                    <div class="campo campo--cheio"><label for="aLocal">Local ou vara *</label><input type="text" id="aLocal" /></div>
-                    <div class="campo campo--cheio"><label for="aParte">Parte adversa</label><input type="text" id="aParte" /></div>
-                    <div class="campo campo--cheio"><label for="aObs">Observações</label><textarea id="aObs"></textarea></div>
+                    <div class="campo campo--cheio"><label for="aLocal">Local ou vara *</label><input type="text" id="aLocal" maxlength="150" required /></div>
+                    <div class="campo campo--cheio"><label for="aParte">Parte adversa</label><input type="text" id="aParte" maxlength="150" /></div>
+                    <div class="campo campo--cheio"><label for="aObs">Observações</label><textarea id="aObs" maxlength="3000"></textarea></div>
                   </div>
                 </div>
                 <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
