@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Configurações</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="configuracoes"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Configurações</h1>
+              <p class="page-subtitle">Dados do escritório, usuários, permissões e segurança.</p>
+            </div>
+          </div>
+
+          <div class="abas" id="abas" role="tablist">
+            <button type="button" data-aba="escritorio" class="ativa">Escritório</button>
+            <button type="button" data-aba="preferencias">Preferências e alertas</button>
+            <button type="button" data-aba="seguranca">Segurança</button>
+            <button type="button" data-aba="usuarios">Usuários</button>
+            <button type="button" data-aba="permissoes">Permissões</button>
+            <button type="button" data-aba="sessoes">Sessões</button>
+          </div>
+
+          <section class="card" data-painel="escritorio">
+            <h2 class="card__titulo">Dados do escritório</h2>
+            <form data-form-config novalidate>
+              <div class="form-grid">
+                <div class="campo campo--cheio"><label for="c_escritorio_nome">Nome do escritório *</label><input type="text" id="c_escritorio_nome" data-config="escritorio_nome" /></div>
+                <div class="campo"><label for="c_escritorio_cnpj">CNPJ</label><input type="text" id="c_escritorio_cnpj" data-config="escritorio_cnpj" /></div>
+                <div class="campo"><label for="c_escritorio_oab">Registro na OAB</label><input type="text" id="c_escritorio_oab" data-config="escritorio_oab" /></div>
+                <div class="campo campo--cheio"><label for="c_escritorio_endereco">Endereço</label><input type="text" id="c_escritorio_endereco" data-config="escritorio_endereco" /></div>
+                <div class="campo"><label for="c_escritorio_telefone">Telefone</label><input type="text" id="c_escritorio_telefone" data-config="escritorio_telefone" /></div>
+                <div class="campo"><label for="c_escritorio_email">E-mail</label><input type="email" id="c_escritorio_email" data-config="escritorio_email" /></div>
+                <div class="campo campo--cheio"><label for="c_escritorio_site">Site</label><input type="text" id="c_escritorio_site" data-config="escritorio_site" /></div>
+              </div>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar dados</button></div>
+            </form>
+          </section>
+
+          <section class="card" data-painel="preferencias" hidden>
+            <h2 class="card__titulo">Preferências do sistema e alertas</h2>
+            <form data-form-config novalidate>
+              <div class="form-grid">
+                <div class="campo"><label for="c_itens_por_pagina">Itens por página nas listas</label><input type="number" id="c_itens_por_pagina" data-config="itens_por_pagina" min="5" max="100" /></div>
+                <div class="campo"><label for="c_prazo_alerta_dias">Avisar prazos que vencem em até (dias)</label><input type="number" id="c_prazo_alerta_dias" data-config="prazo_alerta_dias" min="1" max="60" /></div>
+                <div class="campo"><label for="c_alerta_audiencias_dias">Avisar audiências em até (dias)</label><input type="number" id="c_alerta_audiencias_dias" data-config="alerta_audiencias_dias" min="1" max="60" /></div>
+                <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="c_alerta_prazos_ativo" data-config="alerta_prazos_ativo" /> Mostrar alertas de prazos no painel</label></div>
+                <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="c_alerta_audiencias_ativo" data-config="alerta_audiencias_ativo" /> Mostrar alertas de audiências no painel</label></div>
+              </div>
+              <p class="ajuda topo-ajuda">Os alertas aparecem dentro do sistema. O envio de e-mails ainda não existe.</p>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar preferências</button></div>
+            </form>
+          </section>
+
+          <section class="card" data-painel="seguranca" hidden>
+            <h2 class="card__titulo">Segurança e sessões</h2>
+            <form data-form-config novalidate>
+              <div class="form-grid">
+                <div class="campo"><label for="c_sessao_timeout_min">Encerrar sessão após inatividade (minutos)</label><input type="number" id="c_sessao_timeout_min" data-config="sessao_timeout_min" min="5" max="1440" /></div>
+                <div class="campo"><label for="c_senha_min_tamanho">Tamanho mínimo da senha</label><input type="number" id="c_senha_min_tamanho" data-config="senha_min_tamanho" min="6" max="64" /></div>
+                <div class="campo"><label for="c_login_max_tentativas">Tentativas de login antes de bloquear</label><input type="number" id="c_login_max_tentativas" data-config="login_max_tentativas" min="3" max="20" /></div>
+                <div class="campo"><label for="c_login_bloqueio_min">Tempo de bloqueio (minutos)</label><input type="number" id="c_login_bloqueio_min" data-config="login_bloqueio_min" min="1" max="1440" /></div>
+              </div>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar segurança</button></div>
+            </form>
+          </section>
+
+          <section class="card card--flush" data-painel="usuarios" hidden>
+            <div class="card__cabecalho">
+              <h2 class="card__titulo">Usuários do sistema</h2>
+              <button class="btn btn--primario btn--pequeno" id="btnNovoUsuario">Novo usuário</button>
+            </div>
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead>
+                <tbody id="tabelaUsuarios"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" data-painel="permissoes" hidden>
+            <h2 class="card__titulo">Permissões do perfil Estagiário</h2>
+            <p class="ajuda">Marque o que o estagiário pode fazer. Editar dados, excluir registros e administrar o sistema continuam só com o Master Admin e não aparecem aqui.</p>
+            <form id="formPermissoes" class="topo-ajuda" novalidate>
+              <div id="listaPermissoes"></div>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar permissões</button></div>
+            </form>
+          </section>
+
+          <section class="card card--flush" data-painel="sessoes" hidden>
+            <div class="card__cabecalho">
+              <h2 class="card__titulo">Sessões abertas</h2>
+              <button class="btn btn--secundario btn--pequeno" id="btnAtualizarSessoes">Atualizar</button>
+            </div>
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Usuário</th><th>IP</th><th>Navegador</th><th>Início</th><th>Último acesso</th><th></th></tr></thead>
+                <tbody id="tabelaSessoes"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="modal-fundo" id="modalUsuario" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloUsuario">
+              <form id="formUsuario" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloUsuario">Novo usuário</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo campo--cheio"><label for="uNome">Nome *</label><input type="text" id="uNome" /></div>
+                    <div class="campo"><label for="uEmail">E-mail *</label><input type="email" id="uEmail" autocomplete="off" /></div>
+                    <div class="campo"><label for="uOab">OAB</label><input type="text" id="uOab" /></div>
+                    <div class="campo"><label for="uPerfil">Perfil *</label><select id="uPerfil"></select></div>
+                    <div class="campo"><label for="uSenha" id="rotuloSenha">Senha *</label><input type="password" id="uSenha" autocomplete="new-password" />
+                      <span class="ajuda" id="ajudaSenha"></span></div>
+                    <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="uAtivo" checked /> Usuário ativo</label></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="configuracoes.js"></script>
+  </body>
+</html>

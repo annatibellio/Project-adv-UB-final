@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Entrar</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body>
+    <main class="login">
+      <section class="login__painel">
+        <img class="login__logo" src="../../assets/images/logo.png" alt="" />
+        <h1 id="nomeEscritorio">Juris Gestor</h1>
+        <p>Processos, prazos, audiências e documentos do escritório em um só lugar.</p>
+      </section>
+      <section class="login__area">
+        <form class="login__form" id="formLogin" novalidate>
+          <div>
+            <h2>Entrar</h2>
+            <p class="suave">Use o e-mail e a senha cadastrados pelo administrador.</p>
+          </div>
+          <div class="aviso aviso--atencao" id="avisoAdmin" hidden></div>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" autocomplete="username" />
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <div class="senha-caixa">
+              <input type="password" id="senha" name="senha" autocomplete="current-password" />
+              <button type="button" id="mostrarSenha" class="btn btn--texto btn--pequeno" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <!--
+            RECUPERAÇÃO DE SENHA (desativada por enquanto).
+            O link abaixo foi mantido para uma futura reativação. Para voltar a usar,
+            tire este comentário e confira se o fluxo de recuperação está funcionando.
+            <a href="https://n8n-production-1d70.up.railway.app/webhook/confirme-seu-email" id="linkEsqueci">Esqueci minha senha</a>
+          -->
+          <button type="submit" class="btn btn--primario btn--cheio" id="btnEntrar">Entrar</button>
+          <div class="erro-form" id="erroLogin" role="alert" hidden></div>
+        </form>
+      </section>
+    </main>
+    <script src="../../Components/app.js"></script>
+    <script src="login.js"></script>
+  </body>
+</html>

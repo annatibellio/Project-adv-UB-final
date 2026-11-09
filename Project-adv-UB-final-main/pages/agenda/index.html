@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Agenda</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="agenda"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Agenda</h1>
+              <p class="page-subtitle">Compromissos, audiências e prazos no calendário.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Novo compromisso</button></div>
+          </div>
+
+          <section class="card">
+            <div class="calendario__topo">
+              <h2 id="tituloMes"></h2>
+              <div class="calendario__nav">
+                <button class="btn btn--secundario btn--pequeno" id="btnAnterior" aria-label="Mês anterior">&lsaquo;</button>
+                <button class="btn btn--secundario btn--pequeno" id="btnHoje">Hoje</button>
+                <button class="btn btn--secundario btn--pequeno" id="btnProximo" aria-label="Próximo mês">&rsaquo;</button>
+              </div>
+            </div>
+            <div class="calendario" id="calendario"></div>
+            <div class="legenda">
+              <span class="etiqueta etiqueta--verde">Compromisso</span>
+              <span class="etiqueta etiqueta--azul">Audiência</span>
+              <span class="etiqueta etiqueta--vermelha">Prazo</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card__titulo" id="tituloDia">Eventos do dia</h2>
+            <div id="listaDia"></div>
+          </section>
+
+          <div class="modal-fundo" id="modalCompromisso" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formCompromisso" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Novo compromisso</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo campo--cheio"><label for="kTitulo">Título *</label><input type="text" id="kTitulo" /></div>
+                    <div class="campo"><label for="kTipo">Tipo *</label><select id="kTipo"></select></div>
+                    <div class="campo"><label for="kData">Data *</label><input type="date" id="kData" /></div>
+                    <div class="campo"><label for="kHora">Hora</label><input type="time" id="kHora" /></div>
+                    <div class="campo"><label for="kProcesso">Processo (opcional)</label>
+                      <input type="text" id="kProcesso" list="listaProcessos" autocomplete="off" placeholder="Número ou cliente" />
+                      <input type="hidden" id="kProcessoId" /><datalist id="listaProcessos"></datalist></div>
+                    <div class="campo campo--cheio"><label for="kDescricao">Descrição</label><textarea id="kDescricao"></textarea></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="agenda.js"></script>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Processos</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="processos"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Processos</h1>
+              <p class="page-subtitle">Consulte e acompanhe os processos do escritório.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Novo processo</button></div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fNumeroBusca">Número do processo</label><input type="text" id="fNumeroBusca" placeholder="0000000-00.0000.0.00.0000" /></div>
+              <div class="campo"><label for="fClienteBusca">Cliente</label><input type="text" id="fClienteBusca" placeholder="Nome do cliente" /></div>
+              <div class="campo"><label for="fAreaBusca">Área</label><select id="fAreaBusca"></select></div>
+              <div class="campo"><label for="fFaseBusca">Fase</label><select id="fFaseBusca"></select></div>
+              <div class="campo"><label for="fSituacaoBusca">Situação</label><select id="fSituacaoBusca"></select></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Processo</th><th>Cliente</th><th>Área</th><th>Fase</th><th>Situação</th><th>Última atualização</th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalProcesso" hidden>
+            <div class="modal modal--largo" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formProcesso" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Novo processo</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo"><label for="fNumero">Número CNJ *</label><input type="text" id="fNumero" placeholder="0000000-00.0000.0.00.0000" /></div>
+                    <div class="campo"><label for="fCliente">Cliente *</label><select id="fCliente"></select></div>
+                    <div class="campo"><label for="fArea">Área *</label><select id="fArea"></select></div>
+                    <div class="campo"><label for="fTribunal">Tribunal *</label><input type="text" id="fTribunal" placeholder="Ex.: TJSP" /></div>
+                    <div class="campo"><label for="fComarca">Comarca</label><input type="text" id="fComarca" /></div>
+                    <div class="campo"><label for="fVara">Vara *</label><input type="text" id="fVara" placeholder="Ex.: 3ª Vara Cível" /></div>
+                    <div class="campo"><label for="fParteContraria">Parte contrária</label><input type="text" id="fParteContraria" /></div>
+                    <div class="campo"><label for="fAdvogado">Advogado responsável *</label><select id="fAdvogado"></select></div>
+                    <div class="campo"><label for="fFase">Fase processual *</label><select id="fFase"></select></div>
+                    <div class="campo"><label for="fSituacao">Situação *</label><select id="fSituacao"></select></div>
+                    <div class="campo"><label for="fData">Data de distribuição *</label><input type="date" id="fData" /></div>
+                    <div class="campo"><label for="fValor">Valor da causa (R$)</label><input type="number" id="fValor" min="0" step="0.01" /></div>
+                    <div class="campo campo--cheio"><label for="fPartes">Partes envolvidas</label><textarea id="fPartes" placeholder="Autor, réu, terceiros interessados..."></textarea></div>
+                    <div class="campo campo--cheio"><label for="fObs">Observações</label><textarea id="fObs"></textarea></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="modal-fundo" id="modalDetalhe" hidden>
+            <div class="modal modal--largo" role="dialog" aria-modal="true" aria-labelledby="tituloDetalhe">
+              <div class="modal__cabecalho"><h2 id="tituloDetalhe">Processo</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+              <div class="modal__corpo">
+                <div class="abas" id="abas" role="tablist">
+                  <button type="button" data-aba="resumo" class="ativa">Resumo</button>
+                  <button type="button" data-aba="movimentacoes">Movimentações</button>
+                  <button type="button" data-aba="prazos">Prazos</button>
+                  <button type="button" data-aba="documentos">Documentos</button>
+                </div>
+                <div id="conteudoAba"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="processos.js"></script>
+  </body>
+</html>

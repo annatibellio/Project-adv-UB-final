@@ -1,0 +1,29 @@
+# Configuração local e segredos
+.env
+.env.*
+!.env.example
+
+# Arquivos enviados pelos usuários (a pasta é mantida pelo .gitkeep)
+backend/uploads/documentos/*
+!backend/uploads/documentos/.gitkeep
+!backend/uploads/.htaccess
+
+# Dependências e caches
+node_modules/
+vendor/
+*.log
+.cache/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Temporários
+*.tmp
+*.bak
+*.zip

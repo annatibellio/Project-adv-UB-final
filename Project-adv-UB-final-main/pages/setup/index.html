@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Configuração inicial</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../login/login.css" />
+  </head>
+  <body>
+    <main class="login">
+      <section class="login__painel">
+        <img class="login__logo" src="../../assets/images/logo.png" alt="" />
+        <h1>Configuração inicial</h1>
+        <p>Crie o primeiro administrador do sistema. Isso só é possível uma vez.</p>
+      </section>
+      <section class="login__area">
+        <form class="login__form" id="formSetup" novalidate>
+          <h2>Criar o MASTER ADMIN</h2>
+          <div class="campo">
+            <label for="token">Token de instalação</label>
+            <input type="password" id="token" autocomplete="off" />
+            <span class="ajuda">É o valor de SETUP_TOKEN que você colocou no arquivo .env.</span>
+          </div>
+          <div class="campo"><label for="nome">Nome completo</label><input type="text" id="nome" autocomplete="name" /></div>
+          <div class="campo"><label for="email">E-mail</label><input type="email" id="email" autocomplete="username" /></div>
+          <div class="campo"><label for="oab">OAB (opcional)</label><input type="text" id="oab" /></div>
+          <div class="campo"><label for="senha">Senha</label><input type="password" id="senha" autocomplete="new-password" /><span class="ajuda">Mínimo de 8 caracteres, com letras e números.</span></div>
+          <div class="campo"><label for="confirmar">Repita a senha</label><input type="password" id="confirmar" autocomplete="new-password" /></div>
+          <button type="submit" class="btn btn--primario btn--cheio">Criar administrador</button>
+        </form>
+        <div class="login__form"><div class="aviso" id="avisoSetup" hidden></div></div>
+      </section>
+    </main>
+    <script src="../../Components/app.js"></script>
+    <script src="setup.js"></script>
+  </body>
+</html>

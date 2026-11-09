@@ -1,0 +1,26 @@
+/* Telas de login e instalação inicial */
+.login { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
+.login__painel {
+  display: flex; flex-direction: column; justify-content: center; gap: var(--espaco-4);
+  padding: var(--espaco-6) clamp(24px, 6vw, 72px); color: var(--cor-branco);
+  background: linear-gradient(160deg, var(--cor-menu) 0%, var(--cor-menu-claro) 100%);
+}
+.login__logo { width: 96px; height: 96px; object-fit: contain; background: var(--cor-branco); border-radius: var(--raio-grande); padding: 6px; }
+.login__painel h1 { font-family: var(--fonte-titulo); font-size: 2.1rem; overflow-wrap: anywhere; }
+.login__painel p { color: var(--cor-menu-suave); max-width: 34ch; }
+.login__area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--espaco-6) var(--espaco-4); }
+.login__form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: var(--espaco-4); }
+.login__form h2 { font-family: var(--fonte-titulo); font-size: 1.6rem; }
+.login__form .suave { color: var(--cor-texto-fraco); }
+.senha-caixa { position: relative; }
+.senha-caixa input { padding-right: 84px; }
+.senha-caixa button { position: absolute; right: 4px; top: 4px; }
+.btn--cheio { width: 100%; }
+
+@media (max-width: 800px) {
+  .login { grid-template-columns: 1fr; min-height: 100dvh; }
+  .login__painel { padding: var(--espaco-5) var(--espaco-4); flex-direction: row; align-items: center; }
+  .login__logo { width: 56px; height: 56px; }
+  .login__painel h1 { font-size: 1.3rem; }
+  .login__painel p { display: none; }
+}

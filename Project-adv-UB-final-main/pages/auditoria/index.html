@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Auditoria</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="auditoria"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Auditoria</h1>
+              <p class="page-subtitle">Tudo o que foi feito no sistema, com quem fez e quando. Estes registros não podem ser alterados.</p>
+            </div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fUsuario">Usuário</label><select id="fUsuario"></select></div>
+              <div class="campo"><label for="fAcao">Ação</label><select id="fAcao"></select></div>
+              <div class="campo"><label for="fEntidade">Registro</label><select id="fEntidade"></select></div>
+              <div class="campo"><label for="fInicio">De</label><input type="date" id="fInicio" /></div>
+              <div class="campo"><label for="fFim">Até</label><input type="date" id="fFim" /></div>
+              <div class="campo"><label for="fBusca">Buscar na descrição</label><input type="search" id="fBusca" /></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Descrição</th><th>IP</th><th></th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalDetalhe" hidden>
+            <div class="modal modal--largo" role="dialog" aria-modal="true" aria-labelledby="tituloDetalhe">
+              <div class="modal__cabecalho"><h2 id="tituloDetalhe">Detalhes do registro</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+              <div class="modal__corpo" id="corpoDetalhe"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="auditoria.js"></script>
+  </body>
+</html>

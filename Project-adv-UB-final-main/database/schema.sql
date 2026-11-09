@@ -1,0 +1,331 @@
+-- ============================================================
+-- JURIS GESTOR (ADV UB)
+-- Criação do banco de dados.
+-- Pode ser importado pelo phpMyAdmin (aba Importar) ou pelo terminal:
+--   mysql -u root -p < database/schema.sql
+-- Este arquivo NÃO insere clientes, processos nem usuários.
+-- O primeiro administrador é criado depois (veja o README).
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS `advub`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `advub`;
+
+-- ------------------------------------------------------------
+-- Usuários do sistema (MASTER ADMIN e ESTAGIÁRIO)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `id`                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `nome`              VARCHAR(150) NOT NULL,
+  `email`             VARCHAR(150) NOT NULL UNIQUE,
+  `senha_hash`        VARCHAR(255) NOT NULL,
+  `oab`               VARCHAR(30)  NULL,
+  `perfil`            ENUM('master_admin','estagiario') NOT NULL DEFAULT 'estagiario',
+  `ativo`             TINYINT(1)   NOT NULL DEFAULT 1,
+  `tentativas_falhas` INT UNSIGNED NOT NULL DEFAULT 0,
+  `bloqueado_ate`     DATETIME     NULL,
+  `ultimo_login`      DATETIME     NULL,
+  `criado_em`         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Configurações gerais (chave e valor)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `configuracoes` (
+  `chave`         VARCHAR(60) NOT NULL PRIMARY KEY,
+  `valor`         TEXT        NULL,
+  `atualizado_em` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `atualizado_por` INT UNSIGNED NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Permissões do perfil estagiário (o MASTER ADMIN sempre pode tudo)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `permissoes_perfil` (
+  `perfil`    VARCHAR(30) NOT NULL,
+  `permissao` VARCHAR(60) NOT NULL,
+  PRIMARY KEY (`perfil`, `permissao`)
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Sessões abertas (permite ao administrador encerrar acessos)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `sessoes_usuario` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `sessao_hash`   CHAR(64)     NOT NULL UNIQUE,
+  `usuario_id`    INT UNSIGNED NOT NULL,
+  `ip`            VARCHAR(45)  NULL,
+  `user_agent`    VARCHAR(255) NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ultimo_acesso` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `revogada`      TINYINT(1)   NOT NULL DEFAULT 0,
+  KEY `idx_sessao_usuario` (`usuario_id`),
+  CONSTRAINT `fk_sessao_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Clientes
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `clientes` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `tipo_pessoa`   ENUM('PF','PJ') NOT NULL DEFAULT 'PF',
+  `nome`          VARCHAR(150) NOT NULL,
+  `cpf_cnpj`      VARCHAR(14)  NOT NULL UNIQUE,   -- só números
+  `email`         VARCHAR(150) NULL,
+  `telefone`      VARCHAR(30)  NULL,
+  `endereco`      VARCHAR(200) NULL,
+  `cidade`        VARCHAR(80)  NULL,
+  `uf`            CHAR(2)      NULL,
+  `observacoes`   TEXT         NULL,
+  `ativo`         TINYINT(1)   NOT NULL DEFAULT 1,
+  `criado_por`    INT UNSIGNED NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_cliente_nome` (`nome`),
+  CONSTRAINT `fk_cliente_criador` FOREIGN KEY (`criado_por`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Histórico de relacionamento com o cliente (só inclui, nunca altera)
+CREATE TABLE IF NOT EXISTS `cliente_interacoes` (
+  `id`           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `cliente_id`   INT UNSIGNED NOT NULL,
+  `tipo`         VARCHAR(30)  NOT NULL,
+  `descricao`    TEXT         NOT NULL,
+  `data_hora`    DATETIME     NOT NULL,
+  `usuario_id`   INT UNSIGNED NULL,
+  `usuario_nome` VARCHAR(150) NOT NULL,
+  `criado_em`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_interacao_cliente` (`cliente_id`),
+  CONSTRAINT `fk_interacao_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_interacao_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Processos
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `processos` (
+  `id`                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `numero_cnj`          VARCHAR(30)  NOT NULL UNIQUE,
+  `cliente_id`          INT UNSIGNED NOT NULL,
+  `area`                VARCHAR(40)  NOT NULL,
+  `tribunal`            VARCHAR(80)  NOT NULL,
+  `comarca`             VARCHAR(100) NULL,
+  `vara`                VARCHAR(150) NOT NULL,
+  `parte_contraria`     VARCHAR(150) NULL,
+  `partes_envolvidas`   TEXT         NULL,
+  `advogado_id`         INT UNSIGNED NOT NULL,
+  `fase`                VARCHAR(40)  NOT NULL,
+  `situacao`            VARCHAR(30)  NOT NULL,
+  `data_distribuicao`   DATE         NOT NULL,
+  `valor_causa`         DECIMAL(14,2) NULL,
+  `observacoes`         TEXT         NULL,
+  `criado_por`          INT UNSIGNED NULL,
+  `criado_em`           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em`       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_processo_cliente` (`cliente_id`),
+  KEY `idx_processo_situacao` (`situacao`),
+  CONSTRAINT `fk_processo_cliente`  FOREIGN KEY (`cliente_id`)  REFERENCES `clientes` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_processo_advogado` FOREIGN KEY (`advogado_id`) REFERENCES `usuarios` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_processo_criador`  FOREIGN KEY (`criado_por`)  REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Movimentações: cada uma é um evento novo, o histórico não é reescrito
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `movimentacoes` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `processo_id`   INT UNSIGNED NOT NULL,
+  `tipo`          VARCHAR(30)  NOT NULL,
+  `descricao`     TEXT         NOT NULL,
+  `fase_anterior` VARCHAR(40)  NULL,
+  `fase_nova`     VARCHAR(40)  NULL,
+  `data_hora`     DATETIME     NOT NULL,
+  `usuario_id`    INT UNSIGNED NULL,
+  `usuario_nome`  VARCHAR(150) NOT NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_mov_processo` (`processo_id`, `data_hora`),
+  CONSTRAINT `fk_mov_processo` FOREIGN KEY (`processo_id`) REFERENCES `processos` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_mov_usuario`  FOREIGN KEY (`usuario_id`)  REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Prazos processuais
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `prazos` (
+  `id`              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `processo_id`     INT UNSIGNED NOT NULL,
+  `titulo`          VARCHAR(200) NOT NULL,
+  `descricao`       TEXT         NULL,
+  `data_vencimento` DATE         NOT NULL,
+  `responsavel_id`  INT UNSIGNED NOT NULL,
+  `status`          ENUM('pendente','cumprido','cancelado') NOT NULL DEFAULT 'pendente',
+  `concluido_em`    DATETIME     NULL,
+  `concluido_por`   INT UNSIGNED NULL,
+  `criado_por`      INT UNSIGNED NULL,
+  `criado_em`       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_prazo_venc` (`status`, `data_vencimento`),
+  CONSTRAINT `fk_prazo_processo`    FOREIGN KEY (`processo_id`)    REFERENCES `processos` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_prazo_responsavel` FOREIGN KEY (`responsavel_id`) REFERENCES `usuarios` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_prazo_concluidor`  FOREIGN KEY (`concluido_por`)  REFERENCES `usuarios` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_prazo_criador`     FOREIGN KEY (`criado_por`)     REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Audiências
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `audiencias` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `processo_id`   INT UNSIGNED NULL,
+  `data_hora`     DATETIME     NOT NULL,
+  `tipo`          VARCHAR(60)  NOT NULL,
+  `local_vara`    VARCHAR(150) NOT NULL,
+  `parte_adversa` VARCHAR(150) NULL,
+  `status`        ENUM('Agendada','Confirmada','Realizada','Cancelada') NOT NULL DEFAULT 'Agendada',
+  `observacoes`   TEXT         NULL,
+  `criado_por`    INT UNSIGNED NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_audiencia_data` (`data_hora`),
+  CONSTRAINT `fk_audiencia_processo` FOREIGN KEY (`processo_id`) REFERENCES `processos` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_audiencia_criador`  FOREIGN KEY (`criado_por`)  REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Compromissos da agenda (reuniões e outros)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `compromissos` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `titulo`        VARCHAR(200) NOT NULL,
+  `tipo`          VARCHAR(40)  NOT NULL DEFAULT 'Compromisso',
+  `data`          DATE         NOT NULL,
+  `hora`          TIME         NULL,
+  `processo_id`   INT UNSIGNED NULL,
+  `descricao`     TEXT         NULL,
+  `criado_por`    INT UNSIGNED NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_compromisso_data` (`data`),
+  CONSTRAINT `fk_compromisso_processo` FOREIGN KEY (`processo_id`) REFERENCES `processos` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_compromisso_criador`  FOREIGN KEY (`criado_por`)  REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Documentos (podem ou não estar ligados a processo e cliente)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `documentos` (
+  `id`            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `nome`          VARCHAR(200) NOT NULL,
+  `tipo`          VARCHAR(40)  NOT NULL,
+  `processo_id`   INT UNSIGNED NULL,
+  `cliente_id`    INT UNSIGNED NULL,
+  `arquivo_nome`  VARCHAR(255) NOT NULL,
+  `arquivo_path`  VARCHAR(255) NOT NULL,
+  `mime`          VARCHAR(100) NULL,
+  `tamanho`       INT UNSIGNED NOT NULL DEFAULT 0,
+  `hash_sha256`   CHAR(64)     NULL,
+  `nivel_acesso`  ENUM('equipe','restrito') NOT NULL DEFAULT 'equipe',
+  `enviado_por`   INT UNSIGNED NULL,
+  `enviado_por_nome` VARCHAR(150) NOT NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_doc_processo` (`processo_id`),
+  KEY `idx_doc_cliente` (`cliente_id`),
+  CONSTRAINT `fk_doc_processo` FOREIGN KEY (`processo_id`) REFERENCES `processos` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_doc_cliente`  FOREIGN KEY (`cliente_id`)  REFERENCES `clientes` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_doc_usuario`  FOREIGN KEY (`enviado_por`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Auditoria: sem chave estrangeira de propósito, para o histórico
+-- continuar existindo mesmo se o usuário ou o registro forem excluídos
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `auditoria` (
+  `id`            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id`    INT UNSIGNED NULL,
+  `usuario_nome`  VARCHAR(150) NOT NULL,
+  `usuario_perfil` VARCHAR(30) NULL,
+  `acao`          VARCHAR(30)  NOT NULL,
+  `entidade`      VARCHAR(40)  NOT NULL,
+  `entidade_id`   INT UNSIGNED NULL,
+  `descricao`     VARCHAR(500) NOT NULL,
+  `dados_antes`   LONGTEXT     NULL,
+  `dados_depois`  LONGTEXT     NULL,
+  `ip`            VARCHAR(45)  NULL,
+  `user_agent`    VARCHAR(255) NULL,
+  `criado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_aud_data` (`criado_em`),
+  KEY `idx_aud_usuario` (`usuario_id`),
+  KEY `idx_aud_entidade` (`entidade`, `entidade_id`)
+) ENGINE=InnoDB;
+
+-- Controle de versão do banco (usado pelo script de atualização)
+CREATE TABLE IF NOT EXISTS `versao_banco` (
+  `versao`      INT UNSIGNED NOT NULL PRIMARY KEY,
+  `descricao`   VARCHAR(200) NOT NULL,
+  `aplicado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Dados técnicos iniciais (não são dados de clientes nem de processos)
+-- ------------------------------------------------------------
+INSERT IGNORE INTO `versao_banco` (`versao`, `descricao`) VALUES (1, 'Estrutura inicial');
+
+INSERT IGNORE INTO `configuracoes` (`chave`, `valor`) VALUES
+('escritorio_nome', 'Juris Gestor'),
+('escritorio_cnpj', ''),
+('escritorio_oab', ''),
+('escritorio_endereco', ''),
+('escritorio_telefone', ''),
+('escritorio_email', ''),
+('escritorio_site', ''),
+('itens_por_pagina', '10'),
+('prazo_alerta_dias', '5'),
+('alerta_prazos_ativo', '1'),
+('alerta_audiencias_ativo', '1'),
+('alerta_audiencias_dias', '7'),
+('sessao_timeout_min', '60'),
+('login_max_tentativas', '5'),
+('login_bloqueio_min', '15'),
+('senha_min_tamanho', '8');
+
+-- O que o estagiário pode fazer no começo (o administrador pode mudar em Configurações)
+INSERT IGNORE INTO `permissoes_perfil` (`perfil`, `permissao`) VALUES
+('estagiario', 'clientes.ver'),
+('estagiario', 'clientes.interacoes'),
+('estagiario', 'processos.ver'),
+('estagiario', 'movimentacoes.registrar'),
+('estagiario', 'prazos.ver'),
+('estagiario', 'agenda.ver'),
+('estagiario', 'documentos.ver');
+
+-- ------------------------------------------------------------
+-- Travas no próprio banco: auditoria só aceita inclusão e
+-- movimentação registrada não pode ser editada
+-- ------------------------------------------------------------
+DROP TRIGGER IF EXISTS `auditoria_sem_update`;
+DROP TRIGGER IF EXISTS `auditoria_sem_delete`;
+DROP TRIGGER IF EXISTS `movimentacoes_sem_update`;
+
+DELIMITER $$
+CREATE TRIGGER `auditoria_sem_update` BEFORE UPDATE ON `auditoria`
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Registros de auditoria nao podem ser alterados';
+END$$
+
+CREATE TRIGGER `auditoria_sem_delete` BEFORE DELETE ON `auditoria`
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Registros de auditoria nao podem ser excluidos';
+END$$
+
+CREATE TRIGGER `movimentacoes_sem_update` BEFORE UPDATE ON `movimentacoes`
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Movimentacoes registradas nao podem ser alteradas';
+END$$
+DELIMITER ;

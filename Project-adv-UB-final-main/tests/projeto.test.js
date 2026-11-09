@@ -1,0 +1,115 @@
+// Testes estáticos do projeto (rodam com: npm test). Não precisam de PHP nem de banco.
+// Eles conferem regras que não podem ser quebradas por engano: segurança, auditoria e dados fictícios.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const raiz = path.join(__dirname, "..");
+const ler = (p) => fs.readFileSync(path.join(raiz, p), "utf8");
+const listar = (dir, ext) =>
+  fs.readdirSync(path.join(raiz, dir)).filter((f) => f.endsWith(ext)).map((f) => path.join(dir, f));
+
+const apis = listar("backend/api", ".php");
+const paginas = fs.readdirSync(path.join(raiz, "pages")).filter((d) => fs.existsSync(path.join(raiz, "pages", d, "index.html")));
+
+test("todas as páginas têm CSP, usam o CSS global e não têm script inline", () => {
+  assert.ok(paginas.length >= 12);
+  for (const p of paginas) {
+    const html = ler(`pages/${p}/index.html`);
+    assert.match(html, /Content-Security-Policy/, `${p} sem CSP`);
+    assert.match(html, /assets\/global\.css/, `${p} sem global.css`);
+    assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ""), /<script(?![^>]*\bsrc=)[^>]*>/, `${p} tem script inline`);
+    assert.doesNotMatch(html, /\son(click|load|submit|change)=/i, `${p} tem evento inline`);
+  }
+});
+
+test("scripts e estilos referenciados nas páginas existem", () => {
+  for (const p of paginas) {
+    const html = ler(`pages/${p}/index.html`);
+    for (const m of html.matchAll(/(?:src|href)="(\.\.?\/[^"#?]+\.(?:js|css|png))"/g)) {
+      assert.ok(fs.existsSync(path.join(raiz, "pages", p, m[1])), `${p}: arquivo ${m[1]} não existe`);
+    }
+  }
+});
+
+test("todo endpoint protegido exige login (exceto os públicos)", () => {
+  const publicos = ["login.php", "logout.php", "check_session.php", "setup.php"];
+  for (const f of apis) {
+    if (publicos.includes(path.basename(f))) continue;
+    assert.match(ler(f), /exigirLogin\(\)/, `${f} sem exigirLogin`);
+  }
+});
+
+test("endpoints que alteram dados passam por permissão e auditoria", () => {
+  const escrita = ["clientes", "processos", "movimentacoes", "prazos", "audiencias", "agenda", "documentos", "usuarios", "permissoes", "configuracoes", "sessoes"];
+  for (const nome of escrita) {
+    const php = ler(`backend/api/${nome}.php`);
+    assert.match(php, /exigirPermissao\(/, `${nome} sem exigirPermissao`);
+    assert.match(php, /registrarAuditoria\(/, `${nome} sem auditoria`);
+    assert.match(php, /emTransacao\(/, `${nome} sem transação`);
+  }
+});
+
+test("a auditoria só tem leitura e o banco bloqueia alterações nela", () => {
+  const php = ler("backend/api/auditoria.php");
+  assert.doesNotMatch(php, /UPDATE\s+auditoria|DELETE\s+FROM\s+auditoria/i);
+  const sql = ler("database/schema.sql");
+  assert.match(sql, /BEFORE UPDATE ON `auditoria`/);
+  assert.match(sql, /BEFORE DELETE ON `auditoria`/);
+  assert.match(sql, /BEFORE UPDATE ON `movimentacoes`/);
+});
+
+test("movimentações não têm rota de edição", () => {
+  const php = ler("backend/api/movimentacoes.php");
+  assert.doesNotMatch(php, /UPDATE\s+movimentacoes/i);
+});
+
+test("o usuário da auditoria nunca vem do front-end", () => {
+  for (const f of apis) {
+    const php = ler(f);
+    assert.doesNotMatch(php, /usuario_id'\]?\s*\)?\s*\?\?\s*\$_(GET|POST)/, `${f} aceita usuário do cliente`);
+  }
+  const front = [...listar("Components", ".js"), ...paginas.flatMap((p) => listar(`pages/${p}`, ".js"))].map((f) => ler(f)).join("\n");
+  assert.doesNotMatch(front, /usuario_nome\s*:/, "o front-end não deve enviar usuario_nome");
+});
+
+test("consultas usam prepared statements (sem variável de URL dentro do SQL)", () => {
+  for (const f of [...apis, ...listar("backend/config", ".php")]) {
+    const php = ler(f);
+    assert.doesNotMatch(php, /(query|exec|prepare)\(\s*["'][^"']*\$_(GET|POST|REQUEST)/, `${f} concatena entrada no SQL`);
+  }
+});
+
+test("não há segredos nem dados de demonstração no projeto", () => {
+  const arquivos = [...apis, ...listar("backend/config", ".php"), ...listar("database", ".sql"), ".env.example", "README.md"];
+  for (const f of arquivos) {
+    const t = ler(f);
+    assert.doesNotMatch(t, /password_hash\(\s*['"][^'"]+['"]/, `${f} tem senha fixa`);
+    assert.doesNotMatch(t, /admin123|123456|senha123/i, `${f} tem senha padrão`);
+  }
+  const sql = ler("database/schema.sql");
+  assert.doesNotMatch(sql, /INSERT\s+(IGNORE\s+)?INTO\s+`?(clientes|processos|movimentacoes|documentos|usuarios)`?/i, "schema não deve inserir dados fictícios");
+  assert.ok(!fs.existsSync(path.join(raiz, ".env")), ".env não pode ir junto");
+});
+
+test("login: recuperação de senha e criar conta ficam desativados na tela", () => {
+  const html = ler("pages/login/index.html");
+  const semComentarios = html.replace(/<!--[\s\S]*?-->/g, "");
+  assert.doesNotMatch(semComentarios, /Esqueci minha senha/i);
+  assert.doesNotMatch(semComentarios, /Criar conta/i);
+  assert.match(html, /RECUPERAÇÃO DE SENHA/);
+});
+
+test("front-end não usa localStorage nem confirm/alert do navegador", () => {
+  const front = [...listar("Components", ".js"), ...paginas.flatMap((p) => listar(`pages/${p}`, ".js"))].map((f) => ler(f)).join("\n");
+  assert.doesNotMatch(front, /localStorage|sessionStorage/);
+  assert.doesNotMatch(front, /\b(window\.)?(confirm|alert)\(/);
+});
+
+test("o CSS das páginas usa as variáveis globais (sem cores soltas)", () => {
+  for (const f of ["pages/login/login.css", "Components/sidebar/sidebar.css"]) {
+    const css = ler(f).replace(/rgb\([^)]*\)/g, "");
+    assert.doesNotMatch(css, /#[0-9a-fA-F]{3,6}\b/, `${f} usa cor fixa fora das variáveis`);
+  }
+});

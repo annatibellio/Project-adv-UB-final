@@ -1,0 +1,9 @@
+# Protege arquivos que não devem ser baixados pelo navegador (Apache/XAMPP)
+<FilesMatch "^(\.env.*|.*\.sql|.*\.md|package\.json)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+</IfModule>

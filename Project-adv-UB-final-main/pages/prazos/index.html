@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Prazos</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="prazos"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Prazos</h1>
+              <p class="page-subtitle">Prazos processuais, responsáveis e vencimentos.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Novo prazo</button></div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fAlerta">Mostrar</label>
+                <select id="fAlerta"><option value="">Todos</option><option value="vencidos">Somente vencidos</option><option value="proximos">Vencem em breve</option></select></div>
+              <div class="campo"><label for="fStatus">Status</label><select id="fStatus"></select></div>
+              <div class="campo"><label for="fResp">Responsável</label><select id="fResp"></select></div>
+              <div class="campo"><label for="fInicio">Vencimento de</label><input type="date" id="fInicio" /></div>
+              <div class="campo"><label for="fFim">até</label><input type="date" id="fFim" /></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Vencimento</th><th>Prazo</th><th>Processo</th><th>Responsável</th><th>Situação</th><th></th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalPrazo" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formPrazo" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Novo prazo</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo campo--cheio"><label for="zProcesso">Processo *</label>
+                      <input type="text" id="zProcesso" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
+                      <input type="hidden" id="zProcessoId" /><datalist id="listaProcessos"></datalist></div>
+                    <div class="campo campo--cheio"><label for="zTitulo">Título *</label><input type="text" id="zTitulo" placeholder="Ex.: Contestação" /></div>
+                    <div class="campo"><label for="zData">Data de vencimento *</label><input type="date" id="zData" /></div>
+                    <div class="campo"><label for="zResp">Responsável *</label><select id="zResp"></select></div>
+                    <div class="campo campo--cheio" id="campoStatus" hidden><label for="zStatus">Status</label><select id="zStatus"></select></div>
+                    <div class="campo campo--cheio"><label for="zDescricao">Descrição</label><textarea id="zDescricao"></textarea></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="prazos.js"></script>
+  </body>
+</html>

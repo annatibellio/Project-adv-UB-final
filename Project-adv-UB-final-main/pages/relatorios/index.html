@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Relatórios</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="relatorios"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Relatórios</h1>
+              <p class="page-subtitle">Dados reais do sistema, com filtros e exportação.</p>
+            </div>
+            <div class="page-actions nao-imprimir">
+              <button class="btn btn--secundario" id="btnImprimir" disabled>Imprimir</button>
+              <button class="btn btn--secundario" id="btnCsv" disabled>Exportar CSV</button>
+            </div>
+          </div>
+
+          <form class="card nao-imprimir" id="formRelatorio">
+            <div class="filtros">
+              <div class="campo"><label for="rTipo">Relatório</label><select id="rTipo"></select></div>
+              <div class="campo"><label for="rInicio">De</label><input type="date" id="rInicio" /></div>
+              <div class="campo"><label for="rFim">Até</label><input type="date" id="rFim" /></div>
+              <div class="campo"><label for="rResp" id="rotuloResp">Responsável</label><select id="rResp"></select></div>
+              <div class="campo"><label for="rStatus" id="rotuloStatus">Status</label><select id="rStatus"></select></div>
+              <div class="filtros__acoes"><button type="submit" class="btn btn--primario">Gerar</button></div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="card__cabecalho"><h2 class="card__titulo" id="tituloRelatorio">Escolha um relatório e clique em Gerar</h2></div>
+            <div class="tabela-rolagem"><table class="tabela"><thead id="cabecalho"></thead><tbody id="tabela"></tbody></table></div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao nao-imprimir" id="paginacao"></div></div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="relatorios.js"></script>
+  </body>
+</html>

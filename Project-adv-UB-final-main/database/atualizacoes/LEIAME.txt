@@ -1,0 +1,16 @@
+Atualizações do banco de dados
+
+Quando o banco precisar mudar depois da primeira instalação, crie aqui um arquivo
+numerado, por exemplo:
+
+  002_adiciona_campo_x.sql
+
+Regras:
+- Use o número seguinte ao último já aplicado (a tabela versao_banco guarda isso).
+- Escreva só comandos simples (ALTER TABLE, CREATE TABLE, INSERT), cada um terminando em ponto e vírgula.
+  Triggers não funcionam por aqui, esses ficam no schema.sql.
+- Para aplicar tudo o que estiver pendente, rode na raiz do projeto:
+
+  php backend/scripts/atualizar_banco.php
+
+Hoje não existe nenhuma atualização pendente, a versão 1 é a estrutura do schema.sql.

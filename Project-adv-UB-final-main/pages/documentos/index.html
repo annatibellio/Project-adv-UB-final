@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Documentos</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="documentos"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Documentos</h1>
+              <p class="page-subtitle">Arquivos dos processos e dos clientes.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Enviar documento</button></div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" placeholder="Nome, arquivo ou processo" /></div>
+              <div class="campo"><label for="fTipo">Tipo</label><select id="fTipo"></select></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Documento</th><th>Tipo</th><th>Vínculo</th><th>Enviado por</th><th>Data</th><th></th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalDoc" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formDoc" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Enviar documento</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo campo--cheio"><label for="dNome">Nome *</label><input type="text" id="dNome" /></div>
+                    <div class="campo"><label for="dTipo">Tipo *</label><select id="dTipo"></select></div>
+                    <div class="campo" id="campoNivel"><label for="dNivel">Acesso</label>
+                      <select id="dNivel"><option value="equipe">Equipe</option><option value="restrito">Restrito (só administrador)</option></select></div>
+                    <div class="campo campo--cheio"><label for="dProcesso">Processo (opcional)</label>
+                      <input type="text" id="dProcesso" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
+                      <input type="hidden" id="dProcessoId" /><datalist id="listaProcessos"></datalist></div>
+                    <div class="campo campo--cheio"><label for="dCliente">Cliente (opcional)</label><select id="dCliente"></select></div>
+                    <div class="campo campo--cheio" id="campoArquivo"><label for="dArquivo">Arquivo *</label><input type="file" id="dArquivo" />
+                      <span class="ajuda">Até 10 MB. Aceitos: PDF, Word, Excel, PowerPoint, imagens, RTF e texto.</span></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="documentos.js"></script>
+  </body>
+</html>

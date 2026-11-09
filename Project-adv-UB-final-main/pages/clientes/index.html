@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Clientes</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="clientes"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Clientes</h1>
+              <p class="page-subtitle">Cadastro de clientes e histórico de contato.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Novo cliente</button></div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fBusca">Buscar</label><input type="search" id="fBusca" placeholder="Nome, CPF/CNPJ ou e-mail" /></div>
+              <div class="campo"><label for="fAtivo">Situação</label>
+                <select id="fAtivo"><option value="">Todos</option><option value="1">Ativos</option><option value="0">Inativos</option></select></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>E-mail</th><th>Processos</th><th>Situação</th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalCliente" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formCliente" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Novo cliente</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo"><label for="cTipo">Tipo de pessoa *</label><select id="cTipo"><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></div>
+                    <div class="campo"><label for="cDoc" id="rotuloDoc">CPF *</label><input type="text" id="cDoc" inputmode="numeric" /></div>
+                    <div class="campo campo--cheio"><label for="cNome">Nome *</label><input type="text" id="cNome" /></div>
+                    <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" /></div>
+                    <div class="campo"><label for="cTelefone">Telefone</label><input type="text" id="cTelefone" /></div>
+                    <div class="campo campo--cheio"><label for="cEndereco">Endereço</label><input type="text" id="cEndereco" /></div>
+                    <div class="campo"><label for="cCidade">Cidade</label><input type="text" id="cCidade" /></div>
+                    <div class="campo"><label for="cUf">UF</label><input type="text" id="cUf" maxlength="2" /></div>
+                    <div class="campo campo--cheio"><label for="cObs">Observações</label><textarea id="cObs"></textarea></div>
+                    <div class="campo campo--cheio"><label class="marcador"><input type="checkbox" id="cAtivo" checked /> Cliente ativo</label></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="modal-fundo" id="modalDetalhe" hidden>
+            <div class="modal modal--largo" role="dialog" aria-modal="true" aria-labelledby="tituloDetalhe">
+              <div class="modal__cabecalho"><h2 id="tituloDetalhe">Cliente</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+              <div class="modal__corpo">
+                <div class="abas" id="abas">
+                  <button type="button" data-aba="dados" class="ativa">Dados</button>
+                  <button type="button" data-aba="processos">Processos</button>
+                  <button type="button" data-aba="historico">Histórico de contato</button>
+                </div>
+                <div id="conteudoAba"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="clientes.js"></script>
+  </body>
+</html>

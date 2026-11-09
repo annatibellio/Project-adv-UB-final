@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Audiências</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="audiencias"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Audiências</h1>
+              <p class="page-subtitle">Audiências marcadas e já realizadas.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn--primario" id="btnNovo" hidden>Nova audiência</button></div>
+          </div>
+
+          <form class="card" id="formFiltros">
+            <div class="filtros">
+              <div class="campo"><label for="fInicio">De</label><input type="date" id="fInicio" /></div>
+              <div class="campo"><label for="fFim">Até</label><input type="date" id="fFim" /></div>
+              <div class="campo"><label for="fStatus">Status</label><select id="fStatus"></select></div>
+              <div class="campo"><label for="fVara">Local ou vara</label><input type="text" id="fVara" /></div>
+              <div class="filtros__acoes">
+                <button type="submit" class="btn btn--primario">Pesquisar</button>
+                <button type="button" class="btn btn--secundario" id="btnLimpar">Limpar</button>
+              </div>
+            </div>
+          </form>
+
+          <section class="card card--flush">
+            <div class="tabela-rolagem">
+              <table class="tabela">
+                <thead><tr><th>Data e hora</th><th>Tipo</th><th>Processo</th><th>Local</th><th>Status</th><th></th></tr></thead>
+                <tbody id="tabela"></tbody>
+              </table>
+            </div>
+            <div class="rodape-tabela"><span id="resumo"></span><div class="paginacao" id="paginacao"></div></div>
+          </section>
+
+          <div class="modal-fundo" id="modalAudiencia" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+              <form id="formAudiencia" novalidate>
+                <div class="modal__cabecalho"><h2 id="tituloForm">Nova audiência</h2><button type="button" class="modal__fechar" data-fechar aria-label="Fechar">&times;</button></div>
+                <div class="modal__corpo">
+                  <div class="form-grid">
+                    <div class="campo campo--cheio"><label for="aProcesso">Processo (opcional)</label>
+                      <input type="text" id="aProcesso" list="listaProcessos" autocomplete="off" placeholder="Digite o número ou o nome do cliente" />
+                      <input type="hidden" id="aProcessoId" /><datalist id="listaProcessos"></datalist></div>
+                    <div class="campo"><label for="aData">Data *</label><input type="date" id="aData" /></div>
+                    <div class="campo"><label for="aHora">Hora *</label><input type="time" id="aHora" /></div>
+                    <div class="campo"><label for="aTipo">Tipo *</label><select id="aTipo"></select></div>
+                    <div class="campo"><label for="aStatus">Status</label><select id="aStatus"></select></div>
+                    <div class="campo campo--cheio"><label for="aLocal">Local ou vara *</label><input type="text" id="aLocal" /></div>
+                    <div class="campo campo--cheio"><label for="aParte">Parte adversa</label><input type="text" id="aParte" /></div>
+                    <div class="campo campo--cheio"><label for="aObs">Observações</label><textarea id="aObs"></textarea></div>
+                  </div>
+                </div>
+                <div class="modal__rodape"><button type="button" class="btn btn--secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn--primario">Salvar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="audiencias.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "juris-gestor-adv-ub",
+  "version": "2.0.0",
+  "description": "Sistema de gestão jurídica (PHP, MySQL e JavaScript), projeto acadêmico",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}

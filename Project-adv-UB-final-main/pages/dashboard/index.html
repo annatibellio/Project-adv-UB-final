@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Painel</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../../Components/sidebar/sidebar.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <app-sidebar current="dashboard"></app-sidebar>
+      <main class="app-main" id="conteudo">
+        <div class="app-conteudo">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Painel</h1>
+              <p class="page-subtitle" id="saudacao"></p>
+            </div>
+          </div>
+          <div id="alertas"></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="grade-2">
+            <section class="card" id="cardDistribuicao" hidden>
+              <h2 class="card__titulo">Processos por situação</h2>
+              <div id="distribuicao"></div>
+            </section>
+            <section class="card" id="cardPrazos" hidden>
+              <h2 class="card__titulo">Prazos vencidos e próximos</h2>
+              <div id="prazosProximos"></div>
+            </section>
+          </div>
+          <div class="grade-2">
+            <section class="card" id="cardMovimentacoes" hidden>
+              <h2 class="card__titulo">Movimentações recentes</h2>
+              <div id="movimentacoes"></div>
+            </section>
+            <section class="card" id="cardAudiencias" hidden>
+              <h2 class="card__titulo">Próximas audiências</h2>
+              <div id="audiencias"></div>
+            </section>
+          </div>
+          <section class="card" id="cardAtividades" hidden>
+            <h2 class="card__titulo">Atividade dos usuários</h2>
+            <div class="grade-2">
+              <div><h3 class="card__titulo">Últimas ações</h3><div id="atividadesRecentes"></div></div>
+              <div><h3 class="card__titulo">Ações por usuário (30 dias)</h3><div id="atividadesPorUsuario"></div></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="../../Components/app.js"></script>
+    <script src="../../Components/sidebar/sidebar.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>
