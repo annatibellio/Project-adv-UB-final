@@ -68,6 +68,32 @@ body {
 
 body.sem-rolagem { overflow: hidden; }   /* usado enquanto um modal ou o menu mobile está aberto */
 
+body[data-theme="escuro"] {
+  --cor-menu: #0b1220;
+  --cor-menu-claro: #111827;
+  --cor-menu-texto: #e2e8f0;
+  --cor-menu-suave: #94a3b8;
+  --cor-destaque: #4ade80;
+  --cor-destaque-escuro: #22c55e;
+  --cor-destaque-menu: #86efac;
+  --cor-destaque-fundo: rgb(34 197 94 / 18%);
+  --cor-fundo: #020817;
+  --cor-superficie: #0f172a;
+  --cor-borda: #1e293b;
+  --cor-borda-forte: #334155;
+  --cor-texto: #e2e8f0;
+  --cor-texto-suave: #cbd5e1;
+  --cor-texto-fraco: #94a3b8;
+  --cor-perigo: #fca5a5;
+  --cor-perigo-fundo: rgb(127 29 29 / 42%);
+  --cor-aviso: #fbbf24;
+  --cor-aviso-fundo: rgb(120 53 15 / 38%);
+  --cor-info: #93c5fd;
+  --cor-info-fundo: rgb(30 64 175 / 30%);
+  --cor-neutro-fundo: #1e293b;
+  --cor-branco: #ffffff;
+}
+
 h1, h2, h3 { margin: 0; line-height: 1.25; }
 p { margin: 0; }
 a { color: var(--cor-destaque); }
