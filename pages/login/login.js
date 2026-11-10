@@ -54,5 +54,5 @@
   });
 
   // Não existe "Criar conta" nesta tela: os usuários são cadastrados só pelo MASTER ADMIN
-  // (Configurações > Usuários). O link "Esqueci minha senha" está desativado no HTML.
+  // (Configurações > Usuários).
 })();

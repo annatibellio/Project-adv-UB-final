@@ -67,6 +67,24 @@ CREATE TABLE IF NOT EXISTS `sessoes_usuario` (
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
+-- Códigos de recuperação de senha ("Esqueci minha senha")
+-- O código fica guardado só como hash e vale por 15 minutos.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `recuperacao_senha` (
+  `id`          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id`  INT UNSIGNED     NOT NULL,
+  `codigo_hash` VARCHAR(255)     NOT NULL,
+  `tentativas`  TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `expira_em`   DATETIME         NOT NULL,
+  `usado_em`    DATETIME         NULL,
+  `ip`          VARCHAR(45)      NULL,
+  `criado_em`   DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_rec_usuario` (`usuario_id`, `criado_em`),
+  KEY `idx_rec_ip` (`ip`, `criado_em`),
+  CONSTRAINT `fk_rec_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
 -- Clientes
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `clientes` (
@@ -272,7 +290,9 @@ CREATE TABLE IF NOT EXISTS `versao_banco` (
 -- ------------------------------------------------------------
 -- Dados técnicos iniciais (não são dados de clientes nem de processos)
 -- ------------------------------------------------------------
-INSERT IGNORE INTO `versao_banco` (`versao`, `descricao`) VALUES (1, 'Estrutura inicial');
+INSERT IGNORE INTO `versao_banco` (`versao`, `descricao`) VALUES
+(1, 'Estrutura inicial'),
+(2, '002_recuperacao_senha');
 
 INSERT IGNORE INTO `configuracoes` (`chave`, `valor`) VALUES
 ('escritorio_nome', 'Juris Gestor'),

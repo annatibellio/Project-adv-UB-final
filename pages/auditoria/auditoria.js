@@ -9,7 +9,7 @@
   App.preencherSelect("fAcao", f.acoes, "Todas");
   App.preencherSelect("fEntidade", f.entidades, "Todos");
 
-  const COR_ACAO = { criar: "verde", editar: "azul", excluir: "vermelha", movimentar: "verde", registrar: "verde", login_falha: "amarela", login_bloqueio: "vermelha", acesso_negado: "vermelha", exportar: "azul", baixar: "azul" };
+  const COR_ACAO = { criar: "verde", editar: "azul", excluir: "vermelha", movimentar: "verde", registrar: "verde", login_falha: "amarela", login_bloqueio: "vermelha", acesso_negado: "vermelha", recuperacao_senha: "amarela", senha_redefinida: "azul", exportar: "azul", baixar: "azul" };
 
   async function carregar(pagina) {
     paginaAtual = pagina || 1;
