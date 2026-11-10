@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
+    <title>Recuperar senha</title>
+    <link rel="stylesheet" href="../../assets/global.css" />
+    <link rel="stylesheet" href="../login/login.css" />
+    <link rel="stylesheet" href="recuperar.css" />
+  </head>
+  <body>
+    <main class="login">
+      <section class="login__painel">
+        <img class="login__logo" src="../../assets/images/logo.png" alt="" />
+        <h1 id="nomeEscritorio">Juris Gestor</h1>
+        <p>Esqueceu a senha? Acontece. Em três passos rápidos você volta a acessar o sistema.</p>
+      </section>
+
+      <section class="login__area">
+        <div class="recuperar">
+          <ol class="passos" id="passos" aria-label="Etapas da recuperação">
+            <li class="passos__item ativo" data-passo="email"><span>1</span>E-mail</li>
+            <li class="passos__item" data-passo="codigo"><span>2</span>Código</li>
+            <li class="passos__item" data-passo="senha"><span>3</span>Nova senha</li>
+          </ol>
+
+          <!-- Passo 1: e-mail -->
+          <form class="login__form etapa" id="etapaEmail" data-etapa="email" novalidate>
+            <div>
+              <h2>Esqueci minha senha</h2>
+              <p class="suave">Digite o e-mail que você usa para entrar. Vamos mandar um código de 6 números para ele.</p>
+            </div>
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" maxlength="150" autocomplete="username" required />
+            </div>
+            <button type="submit" class="btn btn--primario btn--cheio" id="btnEnviar">Enviar código</button>
+            <div class="erro-form" id="erroEmail" role="alert" hidden></div>
+            <a class="voltar-login" href="../login/index.html">&larr; Voltar para o login</a>
+          </form>
+
+          <!-- Passo 2: código -->
+          <form class="login__form etapa" id="etapaCodigo" data-etapa="codigo" novalidate hidden>
+            <div>
+              <h2>Confira seu e-mail</h2>
+              <p class="suave">Se <strong id="emailMostrado"></strong> estiver cadastrado, um código chegou lá. Ele vale por <span id="validade">15</span> minutos.</p>
+            </div>
+            <fieldset class="codigo" id="codigo">
+              <legend class="so-leitor">Código de 6 números</legend>
+              <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Número 1 de 6" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Número 2 de 6" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Número 3 de 6" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Número 4 de 6" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Número 5 de 6" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Número 6 de 6" />
+            </fieldset>
+            <button type="submit" class="btn btn--primario btn--cheio" id="btnVerificar" disabled>Confirmar código</button>
+            <div class="erro-form" id="erroCodigo" role="alert" hidden></div>
+            <div class="reenviar">
+              <span class="suave">Não chegou? Olhe a caixa de spam.</span>
+              <button type="button" class="btn btn--texto btn--pequeno" id="btnReenviar" disabled>Reenviar</button>
+            </div>
+            <button type="button" class="voltar-login btn-link" id="btnTrocarEmail">&larr; Usar outro e-mail</button>
+          </form>
+
+          <!-- Passo 3: nova senha -->
+          <form class="login__form etapa" id="etapaSenha" data-etapa="senha" novalidate hidden>
+            <div>
+              <h2>Crie sua nova senha</h2>
+              <p class="suave">Escolha uma senha que você não usou antes neste sistema.</p>
+            </div>
+            <div class="campo">
+              <label for="novaSenha">Nova senha</label>
+              <div class="senha-caixa">
+                <input type="password" id="novaSenha" maxlength="100" autocomplete="new-password" required />
+                <button type="button" class="btn btn--texto btn--pequeno alternar-senha" data-alvo="novaSenha" aria-pressed="false">Mostrar</button>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="confirmaSenha">Confirme a nova senha</label>
+              <div class="senha-caixa">
+                <input type="password" id="confirmaSenha" maxlength="100" autocomplete="new-password" required />
+                <button type="button" class="btn btn--texto btn--pequeno alternar-senha" data-alvo="confirmaSenha" aria-pressed="false">Mostrar</button>
+              </div>
+            </div>
+            <ul class="regras" id="regras" aria-live="polite">
+              <li data-regra="tamanho">Pelo menos 8 caracteres</li>
+              <li data-regra="letra">Pelo menos uma letra</li>
+              <li data-regra="numero">Pelo menos um número</li>
+              <li data-regra="igual">As duas senhas iguais</li>
+            </ul>
+            <button type="submit" class="btn btn--primario btn--cheio" id="btnSalvar" disabled>Salvar nova senha</button>
+            <div class="erro-form" id="erroSenha" role="alert" hidden></div>
+          </form>
+
+          <!-- Concluído -->
+          <div class="login__form etapa concluido" id="etapaConcluido" data-etapa="concluido" hidden>
+            <div class="selo" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle class="selo__aro" cx="60" cy="60" r="52" />
+                <path class="selo__check" d="M38 62 l15 15 l30 -32" />
+              </svg>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <h2 id="tituloConcluido" tabindex="-1">Prontinho!</h2>
+            <p class="suave">Sua senha foi trocada com sucesso. Por segurança, desconectamos sua conta de outros aparelhos.</p>
+            <a class="btn btn--primario btn--cheio" href="../login/index.html" id="btnIrLogin">Entrar com a nova senha</a>
+            <p class="contagem suave" id="contagem" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="../../Components/app.js"></script>
+    <script src="recuperar.js"></script>
+  </body>
+</html>

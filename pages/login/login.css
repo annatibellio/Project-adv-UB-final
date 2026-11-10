@@ -16,6 +16,8 @@
 .senha-caixa input { padding-right: 84px; }
 .senha-caixa button { position: absolute; right: 4px; top: 4px; }
 .btn--cheio { width: 100%; }
+.link-esqueci { align-self: flex-end; margin-top: calc(var(--espaco-2) * -1); font-size: var(--texto-pequeno); font-weight: 600; text-decoration: none; }
+.link-esqueci:hover { text-decoration: underline; }
 
 @media (max-width: 800px) {
   .login { grid-template-columns: 1fr; min-height: 100dvh; }

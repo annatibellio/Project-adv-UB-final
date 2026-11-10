@@ -1,0 +1,108 @@
+/* Recuperação de senha: etapas, campo do código, regras da senha e tela de concluído */
+.recuperar { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: var(--espaco-5); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- indicador de etapas ---------- */
+.passos { display: flex; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.passos__item {
+  flex: 1; display: flex; align-items: center; gap: var(--espaco-2);
+  padding-top: var(--espaco-2); border-top: 3px solid var(--cor-borda);
+  font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-texto-fraco);
+  transition: border-color 0.3s, color 0.3s;
+}
+.passos__item span {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--cor-neutro-fundo); font-size: 0.75rem; transition: background-color 0.3s, color 0.3s;
+}
+.passos__item.ativo { border-color: var(--cor-destaque); color: var(--cor-texto); }
+.passos__item.ativo span { background: var(--cor-destaque); color: #fff; }
+.passos__item.feito { border-color: var(--cor-destaque); color: var(--cor-destaque); }
+.passos__item.feito span { background: var(--cor-destaque-fundo); color: var(--cor-destaque-escuro); }
+.passos[hidden] { display: none; }
+
+/* ---------- entrada das etapas ---------- */
+.etapa:not([hidden]) { animation: etapa-entra 0.35s ease-out; }
+@keyframes etapa-entra { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+.voltar-login { align-self: center; font-size: var(--texto-pequeno); font-weight: 600; text-decoration: none; }
+.voltar-login:hover { text-decoration: underline; }
+.btn-link { border: 0; background: none; padding: 0; font: inherit; font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-destaque); cursor: pointer; }
+
+/* ---------- código de 6 dígitos ---------- */
+.codigo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espaco-2); margin: 0; padding: 0; border: 0; }
+.codigo input {
+  width: 100%; height: 58px; min-height: 0; padding: 0; text-align: center;
+  font-family: var(--fonte-texto); font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  border-width: 2px; border-radius: var(--raio-grande); caret-color: var(--cor-destaque);
+  transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+}
+.codigo input.cheio { border-color: var(--cor-destaque); background: var(--cor-destaque-fundo); }
+.codigo.errado input { border-color: var(--cor-perigo); background: var(--cor-perigo-fundo); }
+.codigo.errado { animation: tremer 0.4s; }
+@keyframes tremer { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.reenviar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-2); font-size: var(--texto-pequeno); }
+
+/* ---------- regras da senha ---------- */
+.regras { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-1) var(--espaco-3); margin: 0; padding: 0; list-style: none; font-size: var(--texto-pequeno); color: var(--cor-texto-fraco); }
+.regras li { display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+.regras li::before {
+  content: ""; flex: 0 0 14px; height: 14px; border-radius: 50%; border: 2px solid var(--cor-borda-forte);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.regras li.ok { color: var(--cor-destaque-escuro); }
+.regras li.ok::before {
+  border-color: var(--cor-destaque);
+  background: var(--cor-destaque) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+
+/* ---------- concluído ---------- */
+.concluido { align-items: center; text-align: center; }
+.concluido .btn { margin-top: var(--espaco-2); }
+.concluido h2:focus { outline: none; }
+.contagem { font-size: var(--texto-pequeno); }
+
+.selo { position: relative; width: 120px; height: 120px; }
+.selo svg { width: 100%; height: 100%; }
+.selo__aro {
+  fill: var(--cor-destaque-fundo); stroke: var(--cor-destaque); stroke-width: 5;
+  stroke-dasharray: 327; stroke-dashoffset: 327; transform: rotate(-90deg); transform-origin: center;
+  animation: desenhar 0.7s ease-out forwards;
+}
+.selo__check {
+  fill: none; stroke: var(--cor-destaque); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 80; stroke-dashoffset: 80; animation: desenhar 0.45s 0.6s ease-out forwards;
+}
+@keyframes desenhar { to { stroke-dashoffset: 0; } }
+
+/* pequenos confetes que saem do selo */
+.selo i {
+  position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 2px;
+  background: var(--cor-destaque-menu); opacity: 0;
+  animation: confete 0.9s 0.75s ease-out forwards;
+}
+.selo i:nth-of-type(even) { background: rgb(251 191 36); border-radius: 50%; }
+.selo i:nth-of-type(3n) { background: var(--cor-info); }
+.selo i:nth-of-type(1) { --x: 0px; --y: -86px; }
+.selo i:nth-of-type(2) { --x: 61px; --y: -61px; }
+.selo i:nth-of-type(3) { --x: 86px; --y: 0px; }
+.selo i:nth-of-type(4) { --x: 61px; --y: 61px; }
+.selo i:nth-of-type(5) { --x: 0px; --y: 86px; }
+.selo i:nth-of-type(6) { --x: -61px; --y: 61px; }
+.selo i:nth-of-type(7) { --x: -86px; --y: 0px; }
+.selo i:nth-of-type(8) { --x: -61px; --y: -61px; }
+@keyframes confete {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(180deg); }
+}
+
+@media (max-width: 420px) {
+  .codigo input { height: 50px; font-size: 1.5rem; }
+  .regras { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etapa:not([hidden]), .codigo.errado, .selo i { animation: none; }
+  .selo__aro, .selo__check { animation: none; stroke-dashoffset: 0; }
+}

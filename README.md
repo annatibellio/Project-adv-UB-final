@@ -111,6 +111,26 @@ No XAMPP o usuário é `root` e a senha fica vazia. Se você colocou senha no My
 
 O `SETUP_TOKEN` é um código que você inventa. Ele serve para criar o primeiro administrador pelo navegador (passo seguinte) e impede que um desconhecido faça isso antes de você. O `.env` não deve ser enviado para o GitHub nem compartilhado (o `.gitignore` já ignora ele).
 
+### 3.1. Configurar o e-mail do "Esqueci minha senha"
+
+Na tela de login existe o link **Esqueci minha senha**. O usuário digita o e-mail, recebe um código de 6 números (válido por 15 minutos), digita o código e cria uma nova senha. O envio é feito pelo Gmail via SMTP, que é gratuito (limite de cerca de 500 e-mails por dia numa conta comum).
+
+1. Entre na conta do Gmail que vai enviar os e-mails e ative a **Verificação em duas etapas** (Conta Google > Segurança).
+2. Abra https://myaccount.google.com/apppasswords, crie uma senha de app (nome: "Juris Gestor") e copie as 16 letras.
+3. No `.env`, preencha:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORTA=465
+SMTP_USUARIO=conta-do-sistema@gmail.com
+SMTP_SENHA=as 16 letras da senha de app
+SMTP_NOME=Juris Gestor
+```
+
+Use a senha de app, nunca a senha normal da conta. Sem essas variáveis, o pedido de código mostra "Não conseguimos enviar o e-mail agora" e o motivo fica no log de erros do PHP.
+
+Proteções do fluxo: o código é guardado só como hash; 5 tentativas erradas cancelam o código; cada usuário pode pedir 1 código por minuto e 5 por hora; a resposta é a mesma para e-mails cadastrados ou não; ao trocar a senha, a conta é desbloqueada e todas as sessões abertas são encerradas. Tudo fica registrado na auditoria (`recuperacao_senha` e `senha_redefinida`).
+
 ### 4. Ajustar o PHP para aceitar arquivos de 10 MB
 
 O XAMPP vem limitado a uploads de 2 MB. Abra o `php.ini` (no XAMPP Control Panel: Apache > Config > PHP (php.ini)) e mude:
@@ -246,12 +266,13 @@ O banco guarda sua versão na tabela `versao_banco`. Quando alguém criar uma mu
 php backend/scripts/atualizar_banco.php
 ```
 
-Hoje não existe nenhuma atualização pendente. O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
+A atualização mais recente é a `002_recuperacao_senha.sql` (tabela dos códigos do "Esqueci minha senha"). O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
 
 ## Segurança, em resumo
 
 - senhas guardadas com `password_hash` (nada de senha em texto puro ou padrão no código)
 - bloqueio temporário depois de várias senhas erradas
+- recuperação de senha por código enviado ao e-mail, com validade curta e limite de tentativas
 - proteção CSRF em toda operação que altera dados
 - PDO com prepared statements e validação dos dados no backend
 - textos que vêm do banco passam por escape antes de entrar na página (contra XSS) e as páginas têm uma política CSP

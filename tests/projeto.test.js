@@ -34,7 +34,7 @@ test("scripts e estilos referenciados nas páginas existem", () => {
 });
 
 test("todo endpoint protegido exige login (exceto os públicos)", () => {
-  const publicos = ["login.php", "logout.php", "check_session.php", "setup.php"];
+  const publicos = ["login.php", "logout.php", "check_session.php", "setup.php", "recuperar_senha.php"];
   for (const f of apis) {
     if (publicos.includes(path.basename(f))) continue;
     assert.match(ler(f), /exigirLogin\(\)/, `${f} sem exigirLogin`);
@@ -93,12 +93,24 @@ test("não há segredos nem dados de demonstração no projeto", () => {
   assert.ok(!fs.existsSync(path.join(raiz, ".env")), ".env não pode ir junto");
 });
 
-test("login: recuperação de senha e criar conta ficam desativados na tela", () => {
-  const html = ler("pages/login/index.html");
-  const semComentarios = html.replace(/<!--[\s\S]*?-->/g, "");
-  assert.doesNotMatch(semComentarios, /Esqueci minha senha/i);
-  assert.doesNotMatch(semComentarios, /Criar conta/i);
-  assert.match(html, /RECUPERAÇÃO DE SENHA/);
+test("login: 'Esqueci minha senha' usa o fluxo interno e não existe 'Criar conta'", () => {
+  const html = ler("pages/login/index.html").replace(/<!--[\s\S]*?-->/g, "");
+  assert.match(html, /href="\.\.\/recuperar-senha\/index\.html"[^>]*>Esqueci minha senha</);
+  assert.doesNotMatch(html, /href="https?:\/\//, "o login não deve mandar o usuário para sites externos");
+  assert.doesNotMatch(html, /Criar conta/i);
+});
+
+test("recuperação de senha: código com hash, prazo, limite de tentativas e resposta neutra", () => {
+  const php = ler("backend/api/recuperar_senha.php");
+  assert.match(php, /exigirCsrf\(\)/);
+  assert.match(php, /random_int\(/, "o código precisa vir de um gerador seguro");
+  assert.match(php, /password_hash\(\$codigo/, "o código não pode ser guardado em texto puro");
+  assert.match(php, /expira_em > NOW\(\)/);
+  assert.match(php, /RECUPERACAO_MAX_TENTATIVAS/);
+  assert.match(php, /validarSenhaNova\(/);
+  assert.match(php, /UPDATE sessoes_usuario SET revogada = 1/);
+  assert.match(php, /registrarAuditoria\(/);
+  assert.match(ler("database/schema.sql"), /CREATE TABLE IF NOT EXISTS `recuperacao_senha`/);
 });
 
 test("front-end não usa localStorage nem confirm/alert do navegador", () => {
