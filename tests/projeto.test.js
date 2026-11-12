@@ -106,6 +106,22 @@ test("login: serializa tentativas simultâneas por usuário", () => {
   assert.match(php, /FROM usuarios WHERE email = :email LIMIT 1 FOR UPDATE/);
 });
 
+test("login: bloqueia por cinco minutos e informa o tempo restante para o cronômetro", () => {
+  const php = ler("backend/api/login.php");
+  assert.match(php, /configuracao\('login_bloqueio_min', 5\)/);
+  assert.match(php, /'segundosRestantes'\s*=>\s*\$segundosRestantes/);
+  assert.match(php, /'segundosRestantes'\s*=>\s*\$bloqueio \* 60/);
+  assert.match(ler("database/schema.sql"), /'login_bloqueio_min', '5'/);
+  assert.match(ler("database/atualizacoes/003_bloqueio_login_5_minutos.sql"), /UPDATE valor = '5'/);
+
+  const app = ler("Components/app.js");
+  assert.match(app, /erro\.segundosRestantes = dados\.segundosRestantes/);
+  const login = ler("pages/login/login.js");
+  assert.match(login, /setInterval\(atualizar, 1000\)/);
+  assert.match(login, /campos\.forEach\(\(campo\) => \{ campo\.disabled = true; \}\)/);
+  assert.match(ler("pages/login/index.html"), /id="tempoBloqueio" role="timer"/);
+});
+
 test("recuperação de senha: código com hash, prazo, limite de tentativas e resposta neutra", () => {
   const php = ler("backend/api/recuperar_senha.php");
   assert.match(php, /exigirCsrf\(\)/);

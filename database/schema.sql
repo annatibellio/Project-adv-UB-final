@@ -309,7 +309,7 @@ INSERT IGNORE INTO `configuracoes` (`chave`, `valor`) VALUES
 ('alerta_audiencias_dias', '7'),
 ('sessao_timeout_min', '60'),
 ('login_max_tentativas', '5'),
-('login_bloqueio_min', '15'),
+('login_bloqueio_min', '5'),
 ('senha_min_tamanho', '8');
 
 -- O que o estagiário pode fazer no começo (o administrador pode mudar em Configurações)

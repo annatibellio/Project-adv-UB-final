@@ -43,8 +43,13 @@ $resultado = emTransacao($pdo, function () use ($pdo, $email, $senha, $visitante
 
     // O bloqueio da linha serializa tentativas simultâneas para esta conta.
     if (!empty($usuario['bloqueado_ate']) && strtotime($usuario['bloqueado_ate']) > time()) {
-        $minutos = (int) ceil((strtotime($usuario['bloqueado_ate']) - time()) / 60);
-        return ['erro' => "Muitas tentativas erradas. Tente de novo em $minutos minuto(s).", 'status' => 429];
+        $segundosRestantes = max(1, strtotime($usuario['bloqueado_ate']) - time());
+        return [
+            'erro' => 'Muitas tentativas erradas. Aguarde o cronômetro para tentar novamente.',
+            'status' => 429,
+            'bloqueado' => true,
+            'segundosRestantes' => $segundosRestantes,
+        ];
     }
 
     if (!password_verify($senha, $usuario['senha_hash'])) {
@@ -52,10 +57,16 @@ $resultado = emTransacao($pdo, function () use ($pdo, $email, $senha, $visitante
         $falhas = (int) $usuario['tentativas_falhas'] + 1;
 
         if ($falhas >= $max) {
-            $bloqueio = (int) configuracao('login_bloqueio_min', 15);
+            $bloqueio = (int) configuracao('login_bloqueio_min', 5);
             $up = $pdo->prepare('UPDATE usuarios SET tentativas_falhas = 0, bloqueado_ate = DATE_ADD(NOW(), INTERVAL :min MINUTE) WHERE id = :id');
             $up->execute(['min' => $bloqueio, 'id' => $usuario['id']]);
             registrarAuditoria('login_bloqueio', 'usuario', (int) $usuario['id'], "Conta bloqueada por $max tentativas erradas: " . $email, null, null, $visitante);
+            return [
+                'erro' => 'Muitas tentativas erradas. Sua conta foi bloqueada temporariamente.',
+                'status' => 429,
+                'bloqueado' => true,
+                'segundosRestantes' => $bloqueio * 60,
+            ];
         } else {
             $up = $pdo->prepare('UPDATE usuarios SET tentativas_falhas = :f WHERE id = :id');
             $up->execute(['f' => $falhas, 'id' => $usuario['id']]);
@@ -79,6 +90,13 @@ $resultado = emTransacao($pdo, function () use ($pdo, $email, $senha, $visitante
 });
 
 if (isset($resultado['erro'])) {
+    if (!empty($resultado['bloqueado'])) {
+        respostaJson([
+            'sucesso' => false,
+            'mensagem' => $resultado['erro'],
+            'segundosRestantes' => $resultado['segundosRestantes'],
+        ], $resultado['status']);
+    }
     erro($resultado['erro'], $resultado['status']);
 }
 $usuario = $resultado['usuario'];
