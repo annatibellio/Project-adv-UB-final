@@ -63,6 +63,7 @@
     if (!resposta.ok || dados.sucesso === false) {
       const erro = new Error(dados.mensagem || "Não foi possível concluir a operação.");
       erro.status = resposta.status;
+      erro.segundosRestantes = dados.segundosRestantes;
       throw erro;
     }
     return dados;
