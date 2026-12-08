@@ -21,10 +21,41 @@
   const form = document.getElementById("formLogin");
   const erro = document.getElementById("erroLogin");
   const botao = document.getElementById("btnEntrar");
+  const tempoBloqueio = document.getElementById("tempoBloqueio");
+
+  function iniciarCronometro(segundos) {
+    const campos = Array.from(form.querySelectorAll("input"));
+    const desbloqueioEm = Date.now() + segundos * 1000;
+    let cronometro = null;
+    campos.forEach((campo) => { campo.disabled = true; });
+    botao.disabled = true;
+    botao.textContent = "Aguarde...";
+    tempoBloqueio.hidden = false;
+
+    const atualizar = () => {
+      const restante = Math.max(0, Math.ceil((desbloqueioEm - Date.now()) / 1000));
+      const minutos = String(Math.floor(restante / 60)).padStart(2, "0");
+      const segundosRestantes = String(restante % 60).padStart(2, "0");
+      tempoBloqueio.textContent = restante > 0
+        ? `Você poderá tentar novamente em ${minutos}:${segundosRestantes}.`
+        : "Bloqueio encerrado. Você já pode tentar novamente.";
+
+      if (restante === 0) {
+        if (cronometro !== null) clearInterval(cronometro);
+        campos.forEach((campo) => { campo.disabled = false; });
+        botao.disabled = false;
+        botao.textContent = "Entrar";
+      }
+    };
+
+    atualizar();
+    if (Date.now() < desbloqueioEm) cronometro = setInterval(atualizar, 1000);
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     erro.hidden = true;
+    tempoBloqueio.hidden = true;
     const email = document.getElementById("email").value.trim();
     const senha = document.getElementById("senha").value;
 
@@ -38,8 +69,12 @@
     } catch (err) {
       erro.textContent = err.message;
       erro.hidden = false;
-      botao.disabled = false;
-      botao.textContent = "Entrar";
+      if (err.status === 429 && Number.isFinite(err.segundosRestantes) && err.segundosRestantes > 0) {
+        iniciarCronometro(err.segundosRestantes);
+      } else {
+        botao.disabled = false;
+        botao.textContent = "Entrar";
+      }
     }
   });
 

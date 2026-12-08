@@ -100,6 +100,28 @@ test("login: 'Esqueci minha senha' usa o fluxo interno e não existe 'Criar cont
   assert.doesNotMatch(html, /Criar conta/i);
 });
 
+test("login: serializa tentativas simultâneas por usuário", () => {
+  const php = ler("backend/api/login.php");
+  assert.match(php, /emTransacao\(\$pdo, function \(\) use \(\$pdo, \$email, \$senha, \$visitante\)/);
+  assert.match(php, /FROM usuarios WHERE email = :email LIMIT 1 FOR UPDATE/);
+});
+
+test("login: bloqueia por cinco minutos e informa o tempo restante para o cronômetro", () => {
+  const php = ler("backend/api/login.php");
+  assert.match(php, /configuracao\('login_bloqueio_min', 5\)/);
+  assert.match(php, /'segundosRestantes'\s*=>\s*\$segundosRestantes/);
+  assert.match(php, /'segundosRestantes'\s*=>\s*\$bloqueio \* 60/);
+  assert.match(ler("database/schema.sql"), /'login_bloqueio_min', '5'/);
+  assert.match(ler("database/atualizacoes/003_bloqueio_login_5_minutos.sql"), /UPDATE valor = '5'/);
+
+  const app = ler("Components/app.js");
+  assert.match(app, /erro\.segundosRestantes = dados\.segundosRestantes/);
+  const login = ler("pages/login/login.js");
+  assert.match(login, /setInterval\(atualizar, 1000\)/);
+  assert.match(login, /campos\.forEach\(\(campo\) => \{ campo\.disabled = true; \}\)/);
+  assert.match(ler("pages/login/index.html"), /id="tempoBloqueio" role="timer"/);
+});
+
 test("recuperação de senha: código com hash, prazo, limite de tentativas e resposta neutra", () => {
   const php = ler("backend/api/recuperar_senha.php");
   assert.match(php, /exigirCsrf\(\)/);
@@ -107,6 +129,8 @@ test("recuperação de senha: código com hash, prazo, limite de tentativas e re
   assert.match(php, /password_hash\(\$codigo/, "o código não pode ser guardado em texto puro");
   assert.match(php, /expira_em > NOW\(\)/);
   assert.match(php, /RECUPERACAO_MAX_TENTATIVAS/);
+  assert.match(php, /emTransacao\(\$pdo, function \(\) use \(\$pdo, \$email, \$codigo, \$visitante\)/);
+  assert.match(php, /ORDER BY r\.id DESC LIMIT 1 FOR UPDATE/);
   assert.match(php, /validarSenhaNova\(/);
   assert.match(php, /UPDATE sessoes_usuario SET revogada = 1/);
   assert.match(php, /registrarAuditoria\(/);

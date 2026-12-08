@@ -148,33 +148,43 @@ switch ($acao) {
             erro('Digite os 6 números do código.');
         }
 
-        $stmt = $pdo->prepare('SELECT r.id, r.codigo_hash, r.tentativas, u.id AS usuario_id
-            FROM recuperacao_senha r JOIN usuarios u ON u.id = r.usuario_id
-            WHERE u.email = :email AND u.ativo = 1 AND r.usado_em IS NULL AND r.expira_em > NOW()
-            ORDER BY r.id DESC LIMIT 1');
-        $stmt->execute(['email' => $email]);
-        $registro = $stmt->fetch();
+        $resultado = emTransacao($pdo, function () use ($pdo, $email, $codigo, $visitante) {
+            $stmt = $pdo->prepare('SELECT r.id, r.codigo_hash, r.tentativas, u.id AS usuario_id
+                FROM recuperacao_senha r JOIN usuarios u ON u.id = r.usuario_id
+                WHERE u.email = :email AND u.ativo = 1 AND r.usado_em IS NULL AND r.expira_em > NOW()
+                ORDER BY r.id DESC LIMIT 1 FOR UPDATE');
+            $stmt->execute(['email' => $email]);
+            $registro = $stmt->fetch();
 
-        if (!$registro) {
-            // Mesmo custo de tempo de um código conferido de verdade
-            password_verify($codigo, password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT));
-            erro('Este código expirou ou não é mais válido. Peça um novo código.', 410);
-        }
-
-        if (!password_verify($codigo, $registro['codigo_hash'])) {
-            $tentativas = (int) $registro['tentativas'] + 1;
-            if ($tentativas >= RECUPERACAO_MAX_TENTATIVAS) {
-                $pdo->prepare('UPDATE recuperacao_senha SET tentativas = :t, usado_em = NOW() WHERE id = :id')
-                    ->execute(['t' => $tentativas, 'id' => $registro['id']]);
-                registrarAuditoria('login_bloqueio', 'usuario', (int) $registro['usuario_id'],
-                    'Código de recuperação cancelado após ' . RECUPERACAO_MAX_TENTATIVAS . ' tentativas erradas', null, null, $visitante);
-                erro('Você errou o código muitas vezes e ele foi cancelado. Peça um novo código.', 410);
+            if (!$registro) {
+                // Mesmo custo de tempo de um código conferido de verdade
+                password_verify($codigo, password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT));
+                return ['erro' => 'Este código expirou ou não é mais válido. Peça um novo código.', 'status' => 410];
             }
-            $pdo->prepare('UPDATE recuperacao_senha SET tentativas = :t WHERE id = :id')
-                ->execute(['t' => $tentativas, 'id' => $registro['id']]);
-            $restam = RECUPERACAO_MAX_TENTATIVAS - $tentativas;
-            erro("Código incorreto. Você ainda tem $restam tentativa" . ($restam > 1 ? 's' : '') . '.');
+
+            if (!password_verify($codigo, $registro['codigo_hash'])) {
+                $tentativas = (int) $registro['tentativas'] + 1;
+                if ($tentativas >= RECUPERACAO_MAX_TENTATIVAS) {
+                    $pdo->prepare('UPDATE recuperacao_senha SET tentativas = :t, usado_em = NOW() WHERE id = :id')
+                        ->execute(['t' => $tentativas, 'id' => $registro['id']]);
+                    registrarAuditoria('login_bloqueio', 'usuario', (int) $registro['usuario_id'],
+                        'Código de recuperação cancelado após ' . RECUPERACAO_MAX_TENTATIVAS . ' tentativas erradas', null, null, $visitante);
+                    return ['erro' => 'Você errou o código muitas vezes e ele foi cancelado. Peça um novo código.', 'status' => 410];
+                }
+
+                $pdo->prepare('UPDATE recuperacao_senha SET tentativas = :t WHERE id = :id')
+                    ->execute(['t' => $tentativas, 'id' => $registro['id']]);
+                $restam = RECUPERACAO_MAX_TENTATIVAS - $tentativas;
+                return ['erro' => "Código incorreto. Você ainda tem $restam tentativa" . ($restam > 1 ? 's' : '') . '.'];
+            }
+
+            return ['registro' => $registro];
+        });
+
+        if (isset($resultado['erro'])) {
+            erro($resultado['erro'], $resultado['status'] ?? 400);
         }
+        $registro = $resultado['registro'];
 
         session_regenerate_id(true);
         $_SESSION['recuperacao'] = [

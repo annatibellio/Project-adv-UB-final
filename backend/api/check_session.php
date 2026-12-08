@@ -34,5 +34,6 @@ $resposta['preferencias'] = [
     'alertaPrazosAtivo'    => configuracao('alerta_prazos_ativo', '1') === '1',
     'alertaAudienciasAtivo' => configuracao('alerta_audiencias_ativo', '1') === '1',
     'alertaAudienciasDias' => (int) configuracao('alerta_audiencias_dias', 7),
+    'tema'                 => configuracao('tema', 'claro'),
 ];
 respostaJson($resposta);

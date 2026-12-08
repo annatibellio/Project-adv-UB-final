@@ -266,12 +266,12 @@ O banco guarda sua versão na tabela `versao_banco`. Quando alguém criar uma mu
 php backend/scripts/atualizar_banco.php
 ```
 
-A atualização mais recente é a `002_recuperacao_senha.sql` (tabela dos códigos do "Esqueci minha senha"). O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
+A atualização mais recente é a `003_bloqueio_login_5_minutos.sql` (bloqueio de login por 5 minutos). O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
 
 ## Segurança, em resumo
 
 - senhas guardadas com `password_hash` (nada de senha em texto puro ou padrão no código)
-- bloqueio temporário depois de várias senhas erradas
+- bloqueio temporário de 5 minutos depois de várias senhas erradas, com cronômetro na tela de login
 - recuperação de senha por código enviado ao e-mail, com validade curta e limite de tentativas
 - proteção CSRF em toda operação que altera dados
 - PDO com prepared statements e validação dos dados no backend

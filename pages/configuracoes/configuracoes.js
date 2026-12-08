@@ -73,6 +73,7 @@
       try {
         const r = await App.api("configuracoes.php", { metodo: "PUT", corpo });
         App.toast(r.mensagem, "sucesso");
+        if (Object.prototype.hasOwnProperty.call(corpo, "tema")) App.aplicarTema(corpo.tema);
         if (corpo.escritorio_nome) document.querySelectorAll(".sidebar__marca strong, .sidebar-barra__titulo").forEach((el) => { el.textContent = corpo.escritorio_nome; });
       } catch (err) { App.erroNoForm(form, err.message); } finally { botao.disabled = false; }
     });

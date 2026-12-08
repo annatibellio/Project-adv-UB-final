@@ -13,4 +13,6 @@ Regras:
 
   php backend/scripts/atualizar_banco.php
 
+A atualizacao 003_bloqueio_login_5_minutos.sql define o bloqueio de login em 5 minutos.
+
 Hoje não existe nenhuma atualização pendente, a versão 1 é a estrutura do schema.sql.

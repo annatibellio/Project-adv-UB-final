@@ -31,6 +31,7 @@ function regrasConfiguracoes(): array
         'alerta_prazos_ativo' => ['rotulo' => 'Alerta de prazos', 'tipo' => 'bool'],
         'alerta_audiencias_ativo' => ['rotulo' => 'Alerta de audiências', 'tipo' => 'bool'],
         'alerta_audiencias_dias'  => ['rotulo' => 'Dias de alerta de audiências', 'tipo' => 'int', 'min' => 1, 'max' => 60],
+        'tema' => ['rotulo' => 'Tema do sistema', 'tipo' => 'enum', 'opcoes' => ['claro', 'escuro']],
         'sessao_timeout_min'  => ['rotulo' => 'Tempo de inatividade da sessão', 'tipo' => 'int', 'min' => 5, 'max' => 1440],
         'login_max_tentativas' => ['rotulo' => 'Tentativas de login', 'tipo' => 'int', 'min' => 3, 'max' => 20],
         'login_bloqueio_min'  => ['rotulo' => 'Minutos de bloqueio', 'tipo' => 'int', 'min' => 1, 'max' => 1440],

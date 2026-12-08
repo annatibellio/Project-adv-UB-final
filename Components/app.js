@@ -63,6 +63,7 @@
     if (!resposta.ok || dados.sucesso === false) {
       const erro = new Error(dados.mensagem || "Não foi possível concluir a operação.");
       erro.status = resposta.status;
+      erro.segundosRestantes = dados.segundosRestantes;
       throw erro;
     }
     return dados;
@@ -442,6 +443,14 @@
     caixa.hidden = !mensagem;
   };
 
+  App.aplicarTema = function (tema) {
+    const valor = tema === "escuro" ? "escuro" : "claro";
+    document.body.dataset.theme = valor;
+    document.documentElement.dataset.theme = valor;
+    App.estado.preferencias = App.estado.preferencias || {};
+    App.estado.preferencias.tema = valor;
+  };
+
   // ---------- inicialização ----------
   // opcoes.publica: página sem login (login e instalação)
   // opcoes.permissao: permissão necessária para abrir a página
@@ -455,6 +464,7 @@
         csrf: dados.csrf, listas: dados.listas, escritorio: dados.escritorio,
         usuario: dados.usuario || null, permissoes: dados.permissoes || [], preferencias: dados.preferencias || {},
       });
+      App.aplicarTema(App.estado.preferencias.tema || "claro");
       App.estado.semAdministrador = !!dados.semAdministrador;
 
       if (!App.publica) {
