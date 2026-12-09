@@ -1,4 +1,4 @@
-// Configurações (só master): escritório, preferências, segurança, usuários, permissões e sessões.
+// Configurações gerais do administrador e dados pessoais do Estagiário.
 (async function () {
   await App.iniciar({ titulo: "Configurações" });
   const L = App.estado.listas;
@@ -17,12 +17,13 @@
 
   if (!App.ehMaster()) {
     const usuario = App.estado.usuario;
-    $("subtituloConfiguracoes").textContent = "Consulte seus dados e altere sua própria senha.";
+    $("subtituloConfiguracoes").textContent = "Consulte sua conta, altere sua senha e ajuste suas preferências pessoais.";
     $("contaNome").textContent = usuario.nome;
     $("contaEmail").textContent = usuario.email;
     $("contaPerfil").textContent = L.perfis[usuario.perfil] || usuario.perfil;
     $("contaOab").textContent = usuario.oab || "—";
     $("abas").querySelector('[data-conta-tab]').hidden = false;
+    $("abas").querySelector('[data-preferencias-tab]').hidden = false;
     mostrarAba("conta");
 
     $("formSenhaEstagiario").addEventListener("submit", async (e) => {
@@ -46,6 +47,33 @@
         botao.disabled = false;
       }
     });
+
+    const formPreferencias = $("formPreferenciasEstagiario");
+    formPreferencias.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const botao = e.target.querySelector('button[type="submit"]');
+      botao.disabled = true;
+      try {
+        const r = await App.api("preferencias_usuario.php", {
+          metodo: "PUT",
+          corpo: { tema: $("temaPessoal").value },
+        });
+        App.aplicarTema(r.temaEfetivo);
+        App.toast(r.mensagem, "sucesso");
+        App.erroNoForm(formPreferencias, "");
+      } catch (err) {
+        App.erroNoForm(formPreferencias, err.message);
+      } finally {
+        botao.disabled = false;
+      }
+    });
+
+    try {
+      const preferencias = await App.api("preferencias_usuario.php");
+      $("temaPessoal").value = preferencias.tema || "";
+    } catch (err) {
+      App.erroNoForm(formPreferencias, err.message);
+    }
     return;
   }
 

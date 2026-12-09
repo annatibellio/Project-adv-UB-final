@@ -31,6 +31,14 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `atualizado_em`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Preferências pessoais (NULL significa usar a configuração geral do sistema)
+CREATE TABLE IF NOT EXISTS `preferencias_usuario` (
+  `usuario_id`    INT UNSIGNED NOT NULL PRIMARY KEY,
+  `tema`          ENUM('claro','escuro') NULL DEFAULT NULL,
+  `atualizado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_preferencias_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ------------------------------------------------------------
 -- Configurações gerais (chave e valor)
 -- ------------------------------------------------------------
@@ -292,7 +300,9 @@ CREATE TABLE IF NOT EXISTS `versao_banco` (
 -- ------------------------------------------------------------
 INSERT IGNORE INTO `versao_banco` (`versao`, `descricao`) VALUES
 (1, 'Estrutura inicial'),
-(2, '002_recuperacao_senha');
+(2, '002_recuperacao_senha'),
+(3, '003_bloqueio_login_5_minutos'),
+(4, '004_preferencias_usuario');
 
 INSERT IGNORE INTO `configuracoes` (`chave`, `valor`) VALUES
 ('escritorio_nome', 'Juris Gestor'),
@@ -307,6 +317,7 @@ INSERT IGNORE INTO `configuracoes` (`chave`, `valor`) VALUES
 ('alerta_prazos_ativo', '1'),
 ('alerta_audiencias_ativo', '1'),
 ('alerta_audiencias_dias', '7'),
+('tema', 'claro'),
 ('sessao_timeout_min', '60'),
 ('login_max_tentativas', '5'),
 ('login_bloqueio_min', '5'),
