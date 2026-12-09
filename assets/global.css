@@ -16,6 +16,7 @@
   --cor-destaque-fundo: #dcfce7;
   --cor-fundo: #f1f5f9;
   --cor-superficie: #ffffff;
+  --cor-superficie-hover: #f8fafc;
   --cor-borda: #e2e8f0;
   --cor-borda-forte: #cbd5e1;
   --cor-texto: #0f172a;
@@ -79,6 +80,7 @@ body[data-theme="escuro"] {
   --cor-destaque-fundo: rgb(34 197 94 / 18%);
   --cor-fundo: #020817;
   --cor-superficie: #0f172a;
+  --cor-superficie-hover: #1e293b;
   --cor-borda: #1e293b;
   --cor-borda-forte: #334155;
   --cor-texto: #e2e8f0;
@@ -331,7 +333,7 @@ input:disabled, select:disabled, textarea:disabled { background: var(--cor-fundo
   border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-borda-forte);
   border-radius: var(--raio-grande); box-shadow: var(--sombra); color: inherit; text-decoration: none;
 }
-a.kpi:hover { background: #f8fafc; }
+a.kpi:hover { background: var(--cor-superficie-hover); }
 .kpi--verde { border-left-color: var(--cor-destaque); }
 .kpi--vermelho { border-left-color: var(--cor-perigo); }
 .kpi--amarelo { border-left-color: #d97706; }
@@ -353,11 +355,11 @@ a.kpi:hover { background: #f8fafc; }
 .calendario__semana { padding: var(--espaco-2); text-align: center; font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-texto-suave); background: var(--cor-fundo); border-bottom: 1px solid var(--cor-borda); }
 .calendario__dia {
   min-height: 98px; padding: 4px; border: 0; border-right: 1px solid var(--cor-borda); border-bottom: 1px solid var(--cor-borda);
-  background: var(--cor-superficie); text-align: left; font: inherit; cursor: pointer; overflow: hidden; min-width: 0;
+  background: var(--cor-superficie); color: var(--cor-texto); text-align: left; font: inherit; cursor: pointer; overflow: hidden; min-width: 0;
 }
 .calendario__dia:nth-child(7n) { border-right: 0; }
-.calendario__dia:hover { background: #f8fafc; }
-.calendario__dia--fora { background: #f8fafc; color: var(--cor-texto-fraco); }
+.calendario__dia:hover { background: var(--cor-superficie-hover); }
+.calendario__dia--fora { background: var(--cor-superficie-hover); color: var(--cor-texto-fraco); }
 .calendario__dia--hoje .calendario__numero { background: var(--cor-destaque); color: #fff; }
 .calendario__dia--escolhido { outline: 2px solid var(--cor-destaque); outline-offset: -2px; }
 .calendario__numero { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 12px; font-size: var(--texto-pequeno); font-weight: 600; }

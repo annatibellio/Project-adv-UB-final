@@ -248,11 +248,11 @@ Escolha o relatório (processos, clientes, movimentações, prazos ou atividades
 Lista tudo o que aconteceu: quem fez, quando, tipo da operação, o registro afetado e, nas edições, os valores de antes e depois (botão **Detalhes**). Os registros não podem ser alterados nem apagados, nem pelo sistema, porque o próprio banco bloqueia UPDATE e DELETE nessa tabela. Quando um processo é excluído, uma cópia dele, com movimentações, prazos e lista de documentos, fica guardada na auditoria. A identidade de quem fez a ação vem sempre da sessão no servidor, nunca de um campo do formulário.
 
 ### Configurações
-O Estagiário pode consultar seus próprios dados e alterar a própria senha. Essa tela não dá acesso às configurações do escritório, aos usuários, às permissões nem às sessões de outras pessoas.
+O Estagiário pode consultar seus próprios dados, alterar a própria senha e escolher um tema pessoal em **Configurações > Preferências**. O tema pessoal vale só para a conta; escolhendo **Padrão do sistema**, usa o tema definido pelo administrador. Essa tela não dá acesso às configurações do escritório, aos usuários, às permissões nem às sessões de outras pessoas.
 
 ### Configurações gerais (Master Admin)
 - **Escritório:** nome e dados institucionais (o nome aparece no menu e na tela de login)
-- **Preferências e alertas:** itens por página, dias de aviso para prazos e audiências
+- **Preferências e alertas:** itens por página, dias de aviso para prazos e audiências e tema padrão do sistema
 - **Segurança:** tempo de inatividade da sessão, tamanho mínimo da senha, tentativas de login antes do bloqueio e tempo de bloqueio
 - **Usuários**, **Permissões** e **Sessões** (dá para encerrar a sessão de outra pessoa)
 
@@ -266,7 +266,7 @@ O banco guarda sua versão na tabela `versao_banco`. Quando alguém criar uma mu
 php backend/scripts/atualizar_banco.php
 ```
 
-A atualização mais recente é a `003_bloqueio_login_5_minutos.sql` (bloqueio de login por 5 minutos). O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
+A atualização mais recente é a `004_preferencias_usuario.sql` (preferências pessoais de tema). O `database/atualizacoes/LEIAME.txt` explica como escrever uma.
 
 ## Segurança, em resumo
 
