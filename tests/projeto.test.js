@@ -150,6 +150,15 @@ test("o CSS das páginas usa as variáveis globais (sem cores soltas)", () => {
   }
 });
 
+test("modo escuro usa cinza discreto no hover do calendário e dos indicadores", () => {
+  const css = ler("assets/global.css");
+  assert.match(css, /--cor-superficie-hover:\s*#1e293b;/);
+  assert.match(css, /a\.kpi:hover \{ background: var\(--cor-superficie-hover\); \}/);
+  assert.match(css, /\.calendario__dia:hover \{ background: var\(--cor-superficie-hover\); \}/);
+  assert.match(css, /\.calendario__dia--fora \{ background: var\(--cor-superficie-hover\);/);
+  assert.match(css, /\.calendario__dia \{[^}]*color: var\(--cor-texto\)/);
+});
+
 test("documentos, telefones, CNJ e UF têm validação de formulário e no servidor", () => {
   const app = ler("Components/app.js");
   assert.match(app, /App\.validarCpf/);
@@ -178,4 +187,18 @@ test("configurações do estagiário são limitadas e a senha continua persistid
   assert.match(js, /alterar_senha\.php/);
   assert.match(html, /data-painel="conta"/);
   assert.match(ler("backend/api/configuracoes.php"), /exigirPermissao\('configuracoes\.gerenciar'\)/);
+});
+
+test("preferência pessoal de tema é salva por usuário e prevalece sobre o tema global", () => {
+  const endpoint = ler("backend/api/preferencias_usuario.php");
+  assert.match(endpoint, /exigirLogin\(\)/);
+  assert.match(endpoint, /exigirCsrf\(\)/);
+  assert.match(endpoint, /emTransacao\(/);
+  assert.match(endpoint, /registrarAuditoria\(/);
+  assert.match(endpoint, /\$usuario\['id'\]/);
+  assert.match(ler("backend/api/check_session.php"), /preferencias_usuario/);
+  assert.match(ler("pages/configuracoes/index.html"), /data-aba="preferencias-pessoais"/);
+  assert.match(ler("pages/configuracoes/index.html"), /<option value="escuro">Escuro<\/option>/);
+  assert.match(ler("database/schema.sql"), /CREATE TABLE IF NOT EXISTS `preferencias_usuario`/);
+  assert.match(ler("database/atualizacoes/004_preferencias_usuario.sql"), /FOREIGN KEY \(`usuario_id`\)/);
 });

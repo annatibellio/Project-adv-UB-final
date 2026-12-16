@@ -10,6 +10,15 @@ require_once __DIR__ . '/../config/api.php';
 $usuario = usuarioAtual();
 
 $cfg = todasConfiguracoes();
+$tema = $cfg['tema'] ?? 'claro';
+if ($usuario !== null) {
+    $stmt = getConexao()->prepare('SELECT tema FROM preferencias_usuario WHERE usuario_id = :id');
+    $stmt->execute(['id' => $usuario['id']]);
+    $temaPessoal = $stmt->fetchColumn();
+    if ($temaPessoal === 'claro' || $temaPessoal === 'escuro') {
+        $tema = $temaPessoal;
+    }
+}
 $resposta = [
     'sucesso'    => true,
     'logado'     => false,
@@ -34,6 +43,6 @@ $resposta['preferencias'] = [
     'alertaPrazosAtivo'    => configuracao('alerta_prazos_ativo', '1') === '1',
     'alertaAudienciasAtivo' => configuracao('alerta_audiencias_ativo', '1') === '1',
     'alertaAudienciasDias' => (int) configuracao('alerta_audiencias_dias', 7),
-    'tema'                 => configuracao('tema', 'claro'),
+    'tema'                 => $tema,
 ];
 respostaJson($resposta);

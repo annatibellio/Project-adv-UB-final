@@ -28,6 +28,7 @@
             <button type="button" data-aba="permissoes" data-admin-only hidden>Permissões</button>
             <button type="button" data-aba="sessoes" data-admin-only hidden>Sessões</button>
             <button type="button" data-aba="conta" data-conta-tab hidden>Minha conta</button>
+            <button type="button" data-aba="preferencias-pessoais" data-preferencias-tab hidden>Preferências</button>
           </div>
 
           <section class="card" data-painel="escritorio" data-admin-only hidden>
@@ -132,6 +133,24 @@
               </div>
               <p class="ajuda">A senha precisa cumprir as regras definidas pelo administrador. As outras sessões da sua conta serão encerradas.</p>
               <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar nova senha</button></div>
+            </form>
+          </section>
+
+          <section class="card" data-painel="preferencias-pessoais" hidden>
+            <h2 class="card__titulo">Preferências pessoais</h2>
+            <form id="formPreferenciasEstagiario" novalidate>
+              <div class="form-grid">
+                <div class="campo campo--cheio">
+                  <label for="temaPessoal">Tema da interface</label>
+                  <select id="temaPessoal">
+                    <option value="">Padrão do sistema</option>
+                    <option value="claro">Claro</option>
+                    <option value="escuro">Escuro</option>
+                  </select>
+                </div>
+              </div>
+              <p class="ajuda topo-ajuda">Sua escolha vale apenas para esta conta. Com o padrão do sistema, é usado o tema definido pelo administrador.</p>
+              <div class="acoes-fim"><button type="submit" class="btn btn--primario">Salvar preferências</button></div>
             </form>
           </section>
 
